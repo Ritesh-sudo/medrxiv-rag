@@ -1,0 +1,72 @@
+# medrxiv-rag configuration. Every stage reads this file (override with --config).
+
+data:
+  # Corpus = every medRxiv preprint posted in this window in these categories,
+  # plus any DOIs listed in extra_dois_file (the papers the eval set targets).
+  start_date: "2025-03-01"
+  end_date: "2025-03-31"
+  categories: [infectious_diseases, epidemiology]
+  extra_dois_file: data/eval_papers.csv
+  corpus_path: data/corpus/papers.jsonl
+  manifest_path: data/manifest.csv
+  # Try to pull full text from medRxiv's JATS XML. medRxiv sometimes blocks
+  # scripted downloads; papers that fail fall back to title + abstract.
+  full_text: false
+  request_delay_s: 0.5
+
+chunking:
+  chunk_size: 900        # characters
+  chunk_overlap: 150
+
+embeddings:
+  model: BAAI/bge-small-en-v1.5
+  device: auto            # auto | cpu | cuda | mps
+  # BGE models expect this instruction on queries (not on passages).
+  query_instruction: "Represent this sentence for searching relevant passages: "
+
+vectorstore:
+  persist_dir: storage/chroma
+  collection: medrxiv
+  chunks_path: storage/chunks.jsonl
+
+retrieval:
+  dense_k: 20
+  bm25_k: 20
+  rrf_k: 60               # Reciprocal Rank Fusion constant
+  fused_k: 20             # candidates passed to the re-ranker
+  dense_weight: 1.0
+  bm25_weight: 1.0
+
+reranker:
+  enabled: true
+  model: BAAI/bge-reranker-base
+  top_n: 5                # chunks given to the LLM
+  # Abstention gate: if the best re-ranker score (sigmoid, 0-1) is below this,
+  # decline without calling the LLM. Tune with `medrag calibrate`.
+  min_score: 0.05
+
+llm:
+  model: qwen2.5:7b
+  base_url: http://localhost:11434
+  temperature: 0.0
+  num_ctx: 8192
+  seed: 42
+
+judge:
+  # RAGAS judge. A larger model gives steadier scores (e.g. qwen2.5:14b) if it fits in memory.
+  model: qwen2.5:7b
+  base_url: http://localhost:11434
+  temperature: 0.0
+  num_ctx: 8192
+
+abstention:
+  require_citation: true  # an answer with no valid [n] citation is treated as a decline
+  decline_message: "I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed."
+
+eval:
+  questions_path: eval/questions.jsonl
+  results_dir: results
+  faithfulness_threshold: 0.7
+  numeric_recall_threshold: 0.5
+  ragas_max_workers: 2
+  ragas_timeout_s: 600

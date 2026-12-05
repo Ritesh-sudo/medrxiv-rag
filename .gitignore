@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.DS_Store
+
+# Rebuilt by `make data` / `make index`
+storage/
+data/corpus/
