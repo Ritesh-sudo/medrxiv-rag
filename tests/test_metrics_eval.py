@@ -131,3 +131,10 @@ def test_check_eval_set(tmp_path, papers):
     assert any(p.startswith("q4: numbers") for p in problems)
     assert any(p.startswith("q5: gold DOI not in corpus") for p in problems)
     assert not any(p.startswith(("q1", "q2", "q3")) for p in problems)
+
+
+def test_extract_numbers_handles_medrxiv_artifacts():
+    assert extract_numbers("91{middle dot}5% (95% CI 78{middle dot}9, 96{middle dot}6)") == {91.5, 78.9, 96.6}
+    assert extract_numbers("13·6M cases") == {13.6}
+    assert extract_numbers("85.5% (95% CI: 83.5%-87.4%)") == {85.5, 83.5, 87.4}
+    assert extract_numbers("the 2022-2023 season") == {2022.0, 2023.0}

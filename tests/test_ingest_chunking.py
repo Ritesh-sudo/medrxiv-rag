@@ -62,3 +62,12 @@ def test_chunks_carry_citation_metadata(papers):
         assert c.page_content.startswith("Title: ")
         assert {"doi", "title", "url", "date", "version"} <= c.metadata.keys()
     assert chunks[0].metadata["authors"].endswith("et al.")
+
+
+def test_normalize_api_artifacts():
+    from medrag.textnorm import normalize_text
+
+    raw = "VE was 91{middle dot}5% in amyloid-{beta} &ge;150 days; A {middle dot} B"
+    assert normalize_text(raw) == "VE was 91.5% in amyloid-beta ≥150 days; A · B"
+    p = parse_record({**REC, "abstract": "OR 2{middle dot}12 for IFN-{gamma}"})
+    assert p.abstract == "OR 2.12 for IFN-gamma"

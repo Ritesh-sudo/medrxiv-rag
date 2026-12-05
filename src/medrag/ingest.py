@@ -20,6 +20,7 @@ from typing import Any, Iterable
 import requests
 
 from .config import Config
+from .textnorm import normalize_text
 
 log = logging.getLogger(__name__)
 
@@ -58,7 +59,7 @@ class Paper:
 
 
 def _clean(text: str | None) -> str:
-    return " ".join((text or "").split())
+    return normalize_text(text)
 
 
 def parse_record(rec: dict[str, Any]) -> Paper | None:

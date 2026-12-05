@@ -9,13 +9,17 @@ import statistics
 from collections import Counter
 from typing import Any, Iterable
 
+from .textnorm import normalize_text
+
 _CI_RE = re.compile(r"95\s*%\s*(?:CI|UI|CrI|confidence interval|credible interval|uncertainty interval)", re.I)
-_NUM_RE = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
+# Unsigned on purpose: in "83.5%-87.4%" or "2022-2023" the hyphen is a range, not a minus sign.
+_NUM_RE = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
 
 
 def extract_numbers(text: str) -> set[float]:
-    """Numbers in text, ignoring the '95' in '95% CI'. '2,177,657' -> 2177657.0"""
-    text = _CI_RE.sub(" ", text)
+    """Absolute values of the numbers in text, ignoring the '95' in '95% CI'.
+    '2,177,657' -> 2177657.0, '91{middle dot}5%' -> 91.5, '83.5%-87.4%' -> {83.5, 87.4}"""
+    text = _CI_RE.sub(" ", normalize_text(text))
     out: set[float] = set()
     for tok in _NUM_RE.findall(text):
         tok = tok.replace(",", "")
