@@ -284,6 +284,7 @@ medrag index           # Chroma + BM25 stores in storage/
 medrag ask "What share of newborns given nOPV2 had stool neutralization at 8 weeks?"
 medrag retrieval-eval  # results/retrieval_ablation.md
 medrag calibrate       # results/calibration.md, suggests reranker.min_score
+medrag prompt-experiment  # compare prompt variants on the hardest 51 questions (results/prompt_experiment.md)
 medrag eval            # results/{summary,successful_answers,failed_answers}.md + metrics.json
 medrag readme          # refresh the Results block above
 ```

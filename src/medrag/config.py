@@ -49,7 +49,7 @@ class RerankerConfig(BaseModel):
     enabled: bool = True
     model: str = "BAAI/bge-reranker-base"
     top_n: int = 5
-    min_score: float = 0.05
+    min_score: float = 0.3
 
 
 class LLMConfig(BaseModel):
@@ -58,6 +58,7 @@ class LLMConfig(BaseModel):
     temperature: float = 0.0
     num_ctx: int = 8192
     seed: int | None = 42
+    prompt_variant: str = "v1"  # v1 | v2 | v3 | evidence (see generation.py); judge ignores it
 
 
 class AbstentionConfig(BaseModel):

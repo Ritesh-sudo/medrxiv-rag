@@ -13,13 +13,17 @@ from langchain_core.retrievers import BaseRetriever
 
 from .config import AbstentionConfig, Config
 from .generation import (
-    PROMPT,
+    DEFAULT_VARIANT,
+    EVIDENCE_VARIANTS,
     Citation,
     detect_abstention,
     format_context,
+    get_prompt,
+    parse_evidence_output,
     resolve_citations,
     strip_citations,
     ungrounded_numbers,
+    verify_quotes,
 )
 
 DeclineReason = str  # no_documents | low_retrieval_score | llm_abstained | medical_advice | no_valid_citations
@@ -35,6 +39,9 @@ class RAGResponse:
     invalid_citations: list[int] = field(default_factory=list)
     # Numbers in the answer that appear in none of the cited excerpts (flagged, not declined)
     ungrounded_numbers: list[float] = field(default_factory=list)
+    # Evidence-first prompt only: quoted sentences and whether each appears verbatim in the excerpts
+    evidence: list[str] = field(default_factory=list)
+    evidence_verified: list[bool] = field(default_factory=list)
     contexts: list[str] = field(default_factory=list)
     sources: list[dict[str, Any]] = field(default_factory=list)
     raw_output: str = ""
@@ -85,12 +92,17 @@ class RAGPipeline:
         llm: BaseChatModel,
         abstention: AbstentionConfig | None = None,
         min_score: float | None = None,
+        prompt_variant: str = DEFAULT_VARIANT,
     ):
         self.retriever = retriever
         self.llm = llm
         self.abstention = abstention or AbstentionConfig()
         self.min_score = min_score
-        self.chain = PROMPT | llm | StrOutputParser()
+        self.set_prompt_variant(prompt_variant)
+
+    def set_prompt_variant(self, variant: str) -> None:
+        self.prompt_variant = variant
+        self.chain = get_prompt(variant) | self.llm | StrOutputParser()
 
     @classmethod
     def from_config(cls, cfg: Config) -> "RAGPipeline":
@@ -116,7 +128,7 @@ class RAGPipeline:
             top_n=cfg.reranker.top_n,
         )
         min_score = cfg.reranker.min_score if cfg.reranker.enabled else None
-        return cls(retriever, get_llm(cfg), cfg.abstention, min_score)
+        return cls(retriever, get_llm(cfg), cfg.abstention, min_score, cfg.llm.prompt_variant)
 
     def _decline(self, resp: RAGResponse, reason: DeclineReason) -> RAGResponse:
         resp.declined = True
@@ -125,9 +137,10 @@ class RAGPipeline:
         resp.citations = []
         return resp
 
-    def answer(self, question: str) -> RAGResponse:
+    def answer(self, question: str, docs: list[Document] | None = None) -> RAGResponse:
+        """Answer one question. Pass `docs` to reuse retrieval results (prompt experiments)."""
         t0 = time.perf_counter()
-        docs = self.retriever.invoke(question)
+        docs = self.retriever.invoke(question) if docs is None else docs
         resp = RAGResponse(
             question=question,
             answer="",
@@ -147,6 +160,9 @@ class RAGPipeline:
 
             raw = self.chain.invoke({"context": format_context(docs), "question": question}).strip()
             resp.raw_output = raw
+            if self.prompt_variant in EVIDENCE_VARIANTS:
+                raw, resp.evidence = parse_evidence_output(raw)
+                resp.evidence_verified = verify_quotes(resp.evidence, resp.contexts)
 
             # Gate 2: the model says the evidence is not there, or the question asks for personal advice
             reason = detect_abstention(raw, question)

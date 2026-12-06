@@ -201,7 +201,9 @@ def test_paper_level_grounding_accepts_number_from_other_chunk_of_cited_paper(ve
 
 
 def test_prompt_examples_are_fictional_and_cover_each_behaviour():
-    system = PROMPT.messages[0].prompt.template
+    from medrag.generation import get_prompt
+
+    system = get_prompt("v2").messages[0].prompt.template
     assert "doi:10.0000/example" in system  # not a real paper, so no eval leakage
     for behaviour in ("at 12 weeks [1]", "No. In women", "It did not reduce it", ABSTAIN_TOKEN, ADVICE_TOKEN):
         assert behaviour in system

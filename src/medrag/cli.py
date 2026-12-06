@@ -33,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("--json", action="store_true", help="print the full response as JSON")
     sub.add_parser("retrieval-eval", help="BM25 vs dense vs hybrid vs +rerank ablation (no LLM)")
     sub.add_parser("calibrate", help="sweep the abstention-gate threshold")
+    pe = sub.add_parser("prompt-experiment", help="compare prompt variants on the hard question subset")
+    pe.add_argument("--variants", default="v1,v2,v3,evidence")
     ev = sub.add_parser("eval", help="end-to-end eval with RAGAS")
     ev.add_argument("--limit", type=int, default=None)
     ev.add_argument("--skip-ragas", action="store_true")
@@ -79,6 +81,12 @@ def main(argv: list[str] | None = None) -> int:
         payload = run_calibration(cfg)
         print("best F1:", payload["best_f1"])
         print("max threshold with zero false declines:", payload["max_zero_false_decline"])
+    elif args.cmd == "prompt-experiment":
+        from .evaluation import run_prompt_experiment
+        from .reporting import prompt_experiment_table
+
+        payload = run_prompt_experiment(cfg, [v.strip() for v in args.variants.split(",") if v.strip()])
+        print(prompt_experiment_table(payload))
     elif args.cmd == "eval":
         from .evaluation import run_eval
         from .reporting import summary_markdown

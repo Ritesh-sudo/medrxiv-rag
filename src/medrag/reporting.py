@@ -228,6 +228,31 @@ def write_calibration(p: dict[str, Any], path: Path) -> None:
     path.write_text("\n".join(lines) + "\n")
 
 
+def prompt_experiment_table(p: dict[str, Any]) -> str:
+    lines = [
+        "| Prompt | Correct answers | False declines | Acceptable declines | Other answer failures | Correct declines | Missed declines | Ungrounded numbers | Quotes verified | Mean latency |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for name, v in p["variants"].items():
+        other = ", ".join(f"{k} x{n}" for k, n in v["other_answer_failures"].items()) or "none"
+        missed = ", ".join(v["missed_declines"]) or "none"
+        lines.append(
+            f"| `{name}` | {v['correct_answers']}/{v['answerable']} | {v['false_declines']} | {v['acceptable_declines']} | "
+            f"{other} | {v['correct_declines']}/{v['should_decline']} | {missed} | {v['answers_with_ungrounded_numbers']} | "
+            f"{v['quotes_verified'] or 'n/a'} | {_fmt(v['mean_latency_s'])}s |"
+        )
+    return "\n".join(lines)
+
+
+def write_prompt_experiment(p: dict[str, Any], path: Path) -> None:
+    head = (
+        "# Prompt experiment\n\nSame retrieved excerpts for every variant, so differences come from the prompt alone. "
+        f"{p['n_questions']} questions: every answerable question falsely declined in run 1 or 2, the premise-correction "
+        "questions, and every question that should be declined. Deterministic scoring (no RAGAS).\n\n"
+    )
+    path.write_text(head + prompt_experiment_table(p) + "\n")
+
+
 START, END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 
 

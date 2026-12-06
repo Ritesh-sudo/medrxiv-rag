@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -140,6 +141,59 @@ def run_retrieval_ablation(cfg: Config, store=None, chunks=None, reranker=None) 
     out.mkdir(parents=True, exist_ok=True)
     (out / "retrieval_ablation.json").write_text(json.dumps(payload, indent=2))
     write_ablation(payload, out / "retrieval_ablation.md")
+    return payload
+
+
+# ------------------------------------------------------------------ prompt experiment
+
+def run_prompt_experiment(
+    cfg: Config,
+    variants: list[str],
+    pipeline=None,
+    subset_path: str | Path = "eval/prompt_experiment.json",
+) -> dict[str, Any]:
+    """Compare prompt variants on a fixed question subset. Retrieval runs once per question and is
+    shared, so differences come from the prompt alone. Deterministic scoring only (no RAGAS)."""
+    from .pipeline import RAGPipeline
+    from .reporting import write_prompt_experiment
+
+    subset = json.loads(Path(subset_path).read_text())
+    wanted = {i for k, v in subset.items() if isinstance(v, list) for i in v}
+    questions = [q for q in load_questions(cfg.eval.questions_path) if q["id"] in wanted]
+    pipeline = pipeline or RAGPipeline.from_config(cfg)
+    docs_by_id = {q["id"]: pipeline.retriever.invoke(q["question"]) for q in tqdm(questions, desc="retrieving")}
+
+    results: dict[str, Any] = {}
+    for variant in variants:
+        pipeline.set_prompt_variant(variant)
+        rows = []
+        for q in tqdm(questions, desc=f"prompt {variant}"):
+            resp = pipeline.answer(q["question"], docs=docs_by_id[q["id"]])
+            rec = {**q, **resp.to_dict(), "answer_plain": resp.answer_plain}
+            rec.update(classify(rec, cfg.eval.faithfulness_threshold, cfg.eval.numeric_recall_threshold))
+            rows.append(rec)
+        ans = [r for r in rows if r["answerable"]]
+        dec = [r for r in rows if not r["answerable"]]
+        quotes = [v for r in rows for v in r.get("evidence_verified", [])]
+        results[variant] = {
+            "answerable": len(ans),
+            "correct_answers": sum(r["outcome"] == "correct_answer" for r in ans),
+            "false_declines": sum(r["outcome"] == "false_decline" for r in ans),
+            "acceptable_declines": sum(r["outcome"] == "acceptable_decline" for r in ans),
+            "other_answer_failures": dict(Counter(r["outcome"] for r in ans if not r["success"] and r["outcome"] != "false_decline")),
+            "should_decline": len(dec),
+            "correct_declines": sum(r["declined"] for r in dec),
+            "missed_declines": [r["id"] for r in dec if not r["declined"]],
+            "answers_with_ungrounded_numbers": sum(bool(r.get("ungrounded_numbers")) for r in rows if not r["declined"]),
+            "quotes_verified": f"{sum(quotes)}/{len(quotes)}" if quotes else None,
+            "mean_latency_s": mean(r["latency_s"] for r in rows),
+            "per_question": {r["id"]: r["outcome"] for r in rows},
+        }
+    payload = {"n_questions": len(questions), "variants": results}
+    out = Path(cfg.eval.results_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "prompt_experiment.json").write_text(json.dumps(payload, indent=2))
+    write_prompt_experiment(payload, out / "prompt_experiment.md")
     return payload
 
 

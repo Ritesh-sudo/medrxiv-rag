@@ -45,7 +45,7 @@ reranker:
   top_n: 5                # chunks given to the LLM
   # Abstention gate: if the best re-ranker score (sigmoid, 0-1) is below this,
   # decline without calling the LLM. Tune with `medrag calibrate`.
-  min_score: 0.05
+  min_score: 0.3          # calibrated on run 2: declines 12/33 unanswerable, 0/72 answerable (lowest answerable: 0.477)
 
 llm:
   model: qwen2.5:7b
@@ -53,6 +53,9 @@ llm:
   temperature: 0.0
   num_ctx: 8192
   seed: 42
+  # Prompt variant (see src/medrag/generation.py). Chosen with `medrag prompt-experiment`;
+  # results in results/prompt_experiment.md and docs/eval_log.md.
+  prompt_variant: v1
 
 judge:
   # RAGAS judge. A larger model gives steadier scores (e.g. qwen2.5:14b) if it fits in memory.

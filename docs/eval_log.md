@@ -31,3 +31,28 @@ risk went *up*, so it now fails the required-claim check. That is the sycophancy
 category exists to catch.
 
 The remaining failures after re-scoring are 8 false declines, q13, q64, q28, and q79. Run 2 measures the prompt changes.
+
+## Run 2: 105 questions, `--skip-ragas`, run-1 fixes applied
+
+**85 / 105 (81.0%)**, versus 93 for run 1 re-scored under the same rules, so the new prompt was a net loss.
+
+- Declines were perfect: 33 / 33 (all 11 near-miss questions included). Every answer cited the gold paper, and
+  key-number recall was 92.3%.
+- **False declines doubled from 8 to 16.** In almost every case the model wrote `INSUFFICIENT_EVIDENCE [1][2]`,
+  declining while citing the excerpts that held the answer, with the gold paper ranked first at re-ranker
+  probability ≥ 0.94. The run-2 prompt (worked examples including a decline example, and stricter decline wording)
+  made the 7B model *more* cautious, the opposite of the intent.
+- Real errors still caught: q13 again converted HR 1.05 into "5%"; q20 gave the preterm odds ratio (1.015) for
+  an early-term question (1.018), a subgroup mix-up.
+- q71 ("higher or lower?") answered "Higher [1][2]", which is correct. Its key numbers were dropped; it now only
+  requires the claim.
+
+**Gate calibration** (with the re-ranker fix): answerable questions' top scores start at 0.477, while 12 of 33
+unanswerable questions score below 0.3. `reranker.min_score` is set to **0.3**, which declines those 12 without calling
+the LLM and declines no answerable question. This was tuned on the eval set, so it is optimistic.
+
+**Next: a prompt experiment instead of another full run.** `medrag prompt-experiment` runs four variants on 51
+questions (all 18 false declines from either run, the 4 premise-correction questions, and all 33 should-decline
+questions), reusing one retrieval per question so only the prompt differs:
+`v1` (run-1 prompt, byte-identical), `v2` (run-2 prompt), `v3` (v1 rules plus answer examples, no decline menu in the
+final turn), and `evidence` (quote the answering sentence first, verified verbatim against the excerpts, then answer).

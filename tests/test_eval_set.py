@@ -105,3 +105,11 @@ def test_significance_claim_pattern_accepts_common_phrasings(phrase):
 
     pat = next(q for q in QUESTIONS if q["id"] == "q64")["must_mention"][0]
     assert re.search(pat, phrase, re.IGNORECASE)
+
+
+def test_prompt_experiment_subset_is_consistent():
+    subset = json.loads((ROOT / "eval/prompt_experiment.json").read_text())
+    by_id = {q["id"]: q for q in QUESTIONS}
+    for qid in subset["false_declines_run1_or_run2"] + subset["premise_correction"]:
+        assert by_id[qid]["answerable"]
+    assert set(subset["should_decline"]) == {q["id"] for q in QUESTIONS if not q["answerable"]}
