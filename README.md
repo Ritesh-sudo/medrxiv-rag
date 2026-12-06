@@ -7,46 +7,19 @@ source, and a RAGAS evaluation on 105 medical questions with a published list of
 
 ![tests](https://github.com/Ritesh-sudo/medrxiv-rag/actions/workflows/tests.yml/badge.svg)
 
+<p align="center">
+  <img src="docs/ui-answer.png" alt="Web UI: a cited answer about memory loss in COVID-19 survivors, with the cited preprint below and the numbers used in the answer highlighted in its excerpt" width="100%">
+</p>
+
 ---
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Ingest["Offline: ingest + index"]
-        A[medRxiv API<br/>api.biorxiv.org] -->|metadata + abstracts<br/>latest version per DOI| B[papers.jsonl<br/>+ manifest.csv]
-        B --> C[RecursiveCharacterTextSplitter<br/>1600 chars, 200 overlap<br/>≈ one abstract per chunk<br/>title header on every chunk]
-        C --> D[(Chroma<br/>bge-small-en-v1.5<br/>cosine)]
-        C --> E[(BM25 index<br/>rank-bm25)]
-    end
+<p align="center">
+  <img src="docs/architecture.svg" alt="Architecture: build the index (medRxiv API, clean and dedupe, chunk, Chroma and BM25), answer a question (hybrid search, rank fusion, re-ranker, relevance gate, LLM, safety checks, answer or decline), evaluate (105 questions, deterministic checks, RAGAS, reports)" width="100%">
+</p>
 
-    subgraph Query["Online: answer a question"]
-        Q[Question] --> R1[Dense top-20]
-        Q --> R2[BM25 top-20]
-        D -.-> R1
-        E -.-> R2
-        R1 --> F[Reciprocal Rank Fusion<br/>k=60 → top-20]
-        R2 --> F
-        F --> G[Cross-encoder re-ranker<br/>bge-reranker-base → top-5]
-        G --> H{Gate 1<br/>top score ≥ τ?}
-        H -- no --> X[Decline]
-        H -- yes --> I[Ollama LLM qwen2.5:7b<br/>numbered excerpts, cite-or-abstain prompt]
-        I --> J{Gate 2<br/>model abstained?}
-        J -- yes --> X
-        J -- no --> K{Gate 3<br/>≥1 valid citation n?}
-        K -- no --> X
-        K -- yes --> N2{Number check<br/>every number in a cited excerpt?}
-        N2 -- yes --> L[Answer + Sources<br/>n → title, DOI, URL]
-        N2 -- no --> L2[Answer + WARNING<br/>ungrounded numbers listed]
-    end
-
-    subgraph Eval["Evaluation"]
-        L --> M[RAGAS: faithfulness, answer relevancy,<br/>context precision, context recall]
-        X --> N[Abstention confusion matrix]
-        L --> O[Citation checks vs gold DOI,<br/>numeric fact recall]
-        M & N & O --> P[results/: summary, successful_answers,<br/>failed_answers, retrieval ablation]
-    end
-```
+<sub>Source: [`scripts/make_architecture_svg.py`](scripts/make_architecture_svg.py), regenerate with `python scripts/make_architecture_svg.py`.</sub>
 
 | Stage | Implementation | Why |
 |---|---|---|
@@ -143,7 +116,15 @@ Full reports: [summary](results/summary.md) · [successful answers](results/succ
 
 ## Web UI
 
-![Ask the preprints: a cited answer with highlighted evidence](docs/ui.png)
+The answer view is shown at the top of this page. Expanding "How these sources were found" shows how each excerpt
+ranked in keyword search and in meaning search, and how relevant the re-ranker judged it:
+
+<p align="center">
+  <img src="docs/ui-retrieval.png" alt="Retrieval details table: the cited preprint ranked first by both keyword and meaning search with re-ranker relevance 1.00; unrelated papers scored 0.25 or lower" width="100%">
+</p>
+
+Here both searches ranked the memory-loss paper first. The other candidates were each found by only one of the two
+searches, and the re-ranker scored them 0.25 or lower, so the answer cites only the paper that contains it.
 
 ```bash
 medrag serve        # then open http://127.0.0.1:8000

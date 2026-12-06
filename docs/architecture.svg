@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1136" width="1400" height="1136" font-family="Atkinson Hyperlegible, Helvetica Neue, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">medrxiv-rag architecture</title>
+<desc id="d">Three stages. Build the index: medRxiv API, clean and dedupe, chunk, then a Chroma vector store and a BM25 index. Answer a question: meaning and keyword search, rank fusion, cross-encoder re-ranking, a relevance gate, the LLM, safety checks, then either an answer with sources or a decline with a reason. Evaluate: 105 questions, the pipeline, deterministic checks, RAGAS, reports.</desc>
+<defs>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4A5A60"/></marker>
+  <marker id="head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#C98A2B"/></marker>
+</defs>
+<rect width="1400" height="1136" fill="#FFFFFF"/>
+<rect x="24" y="24" width="1352" height="236" rx="16" fill="#F4F7F6" stroke="#D3DDDA"/>
+<text x="56" y="62" font-size="21" font-weight="700" fill="#17252C" text-anchor="start">Build the index (once)</text>
+<rect x="56" y="84" width="222" height="140" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="72" y="129.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">medRxiv API</text>
+<text x="72" y="151.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">249 preprints: infectious</text>
+<text x="72" y="171.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">diseases and epidemiology,</text>
+<text x="72" y="191.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">posted March 2025</text>
+<rect x="318" y="84" width="222" height="140" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="334" y="129.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Clean and dedupe</text>
+<text x="334" y="151.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">latest version per DOI</text>
+<text x="334" y="171.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">fix API text artifacts</text>
+<text x="334" y="191.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">manifest.csv: reports used</text>
+<rect x="580" y="84" width="222" height="140" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="596" y="129.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Chunk</text>
+<text x="596" y="151.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">1,600 chars, 200 overlap</text>
+<text x="596" y="171.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">about one abstract each</text>
+<text x="596" y="191.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">title on every chunk</text>
+<rect x="842" y="84" width="222" height="66" rx="10" fill="#E1EFEC" stroke="#0E6B63" stroke-width="1.5"/>
+<text x="858" y="112.0" font-size="17" font-weight="700" fill="#0E6B63" text-anchor="start">Chroma vector store</text>
+<text x="858" y="134.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">bge-small-en-v1.5</text>
+<rect x="842" y="158" width="222" height="66" rx="10" fill="#E1EFEC" stroke="#0E6B63" stroke-width="1.5"/>
+<text x="858" y="186.0" font-size="17" font-weight="700" fill="#0E6B63" text-anchor="start">BM25 index</text>
+<text x="858" y="208.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">biomedical tokenizer</text>
+<text x="1108" y="104" font-size="15" font-weight="700" fill="#17252C" text-anchor="start">Key</text>
+<rect x="1108" y="120" width="26" height="16" rx="4" fill="#FFFFFF" stroke="#0E6B63" stroke-width="2.2"/>
+<text x="1144" y="133" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">runs a model</text>
+<rect x="1108" y="146" width="26" height="16" rx="4" fill="#E1EFEC" stroke="#0E6B63" stroke-width="1.5"/>
+<text x="1144" y="159" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">stored index</text>
+<rect x="1108" y="172" width="26" height="16" rx="4" fill="#FBEFD9" stroke="#C98A2B" stroke-width="1.5"/>
+<text x="1144" y="185" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">safety gate or decline</text>
+<rect x="1108" y="198" width="26" height="16" rx="4" fill="#0E6B63" stroke="#0E6B63" stroke-width="1.5"/>
+<text x="1144" y="211" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">what the user gets</text>
+<path d="M 278 154 L 314 154" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 540 154 L 576 154" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 802 140 L 838 117" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 802 168 L 838 191" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="24" y="284" width="1352" height="584" rx="16" fill="#F4F7F6" stroke="#D3DDDA"/>
+<text x="56" y="322" font-size="21" font-weight="700" fill="#17252C" text-anchor="start">Answer a question</text>
+<text x="56" y="356" font-size="15.5" font-weight="400" fill="#55666B" text-anchor="start">Hybrid search finds candidates, a</text>
+<text x="56" y="380" font-size="15.5" font-weight="400" fill="#55666B" text-anchor="start">cross-encoder re-ranks them, the LLM</text>
+<text x="56" y="404" font-size="15.5" font-weight="400" fill="#55666B" text-anchor="start">answers only from the top five, and</text>
+<text x="56" y="428" font-size="15.5" font-weight="400" fill="#55666B" text-anchor="start">safety checks decide what is returned.</text>
+<rect x="580" y="368" width="222" height="96" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="596" y="411.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Question</text>
+<text x="596" y="433.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">web UI or CLI</text>
+<rect x="842" y="344" width="222" height="66" rx="10" fill="#FFFFFF" stroke="#0E6B63" stroke-width="2.2"/>
+<text x="858" y="372.0" font-size="17" font-weight="700" fill="#0E6B63" text-anchor="start">Meaning search</text>
+<text x="858" y="394.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">embeddings, top 20</text>
+<rect x="842" y="420" width="222" height="66" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="858" y="448.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Keyword search</text>
+<text x="858" y="470.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">BM25, top 20</text>
+<rect x="1104" y="368" width="222" height="96" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="1120" y="401.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Rank fusion (RRF)</text>
+<text x="1120" y="423.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">merge by rank, k = 60</text>
+<text x="1120" y="443.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">top 20 candidates</text>
+<path d="M 953.0 228 L 953.0 340" fill="none" stroke="#0E6B63" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#head)"/>
+<text x="963.0" y="300" font-size="13" font-weight="400" fill="#0E6B63" text-anchor="start">queried per question</text>
+<path d="M 802 404 L 838 380" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 802 428 L 838 452" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 1064 377 L 1100 404" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 1064 453 L 1100 428" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 1215.0 464 L 1215.0 502 L 167.0 502 L 167.0 532" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="56" y="536" width="222" height="112" rx="10" fill="#FFFFFF" stroke="#0E6B63" stroke-width="2.2"/>
+<text x="72" y="567.0" font-size="17" font-weight="700" fill="#0E6B63" text-anchor="start">Re-ranker</text>
+<text x="72" y="589.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">cross-encoder:</text>
+<text x="72" y="609.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">bge-reranker-base</text>
+<text x="72" y="629.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">keeps top 5 + scores</text>
+<rect x="318" y="536" width="222" height="112" rx="10" fill="#FBEFD9" stroke="#C98A2B" stroke-width="1.5"/>
+<text x="334" y="577.0" font-size="17" font-weight="700" fill="#7A4A00" text-anchor="start">Gate 1: relevance</text>
+<text x="334" y="599.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">top re-ranker score</text>
+<text x="334" y="619.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">at least 0.3?</text>
+<rect x="580" y="536" width="222" height="112" rx="10" fill="#FFFFFF" stroke="#0E6B63" stroke-width="2.2"/>
+<text x="596" y="567.0" font-size="17" font-weight="700" fill="#0E6B63" text-anchor="start">LLM answer</text>
+<text x="596" y="589.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">qwen2.5:7b via Ollama</text>
+<text x="596" y="609.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">cites excerpts as [n]</text>
+<text x="596" y="629.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">or declines</text>
+<rect x="842" y="536" width="484" height="112" rx="10" fill="#FBEFD9" stroke="#C98A2B" stroke-width="1.5"/>
+<text x="858" y="567.0" font-size="17" font-weight="700" fill="#7A4A00" text-anchor="start">Safety checks</text>
+<text x="858" y="589.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">Gate 2: the model did not decline or flag medical advice</text>
+<text x="858" y="609.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">Gate 3: at least one valid [n] citation</text>
+<text x="858" y="629.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">Number check: every number is in a cited paper, else warn</text>
+<path d="M 278 592 L 314 592" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 540 592 L 576 592" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 802 592 L 838 592" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<text x="546" y="584" font-size="13" font-weight="400" fill="#55666B" text-anchor="start">yes</text>
+<rect x="56" y="708" width="846" height="136" rx="10" fill="#FBEFD9" stroke="#C98A2B" stroke-width="1.5"/>
+<text x="72" y="741.0" font-size="17" font-weight="700" fill="#7A4A00" text-anchor="start">Decline, with the reason</text>
+<text x="72" y="763.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">Not covered by the preprints (Gate 1, LLM never called)</text>
+<text x="72" y="783.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">Not stated in the closest excerpts</text>
+<text x="72" y="803.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">Personal medical advice: referral to a clinician instead</text>
+<text x="72" y="823.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">No traceable citation: the answer is withheld</text>
+<rect x="942" y="708" width="384" height="136" rx="10" fill="#0E6B63" stroke="#0E6B63" stroke-width="1.5"/>
+<text x="958" y="751.0" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Answer and sources</text>
+<text x="958" y="773.0" font-size="14" font-weight="400" fill="#E6F2EF" text-anchor="start">every claim cites [n], which maps</text>
+<text x="958" y="793.0" font-size="14" font-weight="400" fill="#E6F2EF" text-anchor="start">to the preprint's title, DOI and link</text>
+<text x="958" y="813.0" font-size="14" font-weight="400" fill="#E6F2EF" text-anchor="start">numbers highlighted in the web UI</text>
+<path d="M 429.0 648 L 429.0 704" fill="none" stroke="#C98A2B" stroke-width="1.8" marker-end="url(#head-amber)"/>
+<text x="439.0" y="676" font-size="13" font-weight="400" fill="#C98A2B" text-anchor="start">score below 0.3</text>
+<path d="M 872 648 L 872 704" fill="none" stroke="#C98A2B" stroke-width="1.8" marker-end="url(#head-amber)"/>
+<text x="882" y="676" font-size="13" font-weight="400" fill="#C98A2B" text-anchor="start">fails gate 2 or 3</text>
+<path d="M 1235.0 648 L 1235.0 704" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<text x="1245.0" y="676" font-size="13" font-weight="400" fill="#55666B" text-anchor="start">passes</text>
+<rect x="24" y="892" width="1352" height="220" rx="16" fill="#F4F7F6" stroke="#D3DDDA"/>
+<text x="56" y="930" font-size="21" font-weight="700" fill="#17252C" text-anchor="start">Evaluate</text>
+<rect x="56" y="950" width="222" height="130" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="72" y="990.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Eval set</text>
+<text x="72" y="1012.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">105 questions on 72</text>
+<text x="72" y="1032.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">real abstracts, 11 types</text>
+<text x="72" y="1052.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">33 must be declined</text>
+<rect x="318" y="950" width="222" height="130" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="334" y="990.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Run the pipeline</text>
+<text x="334" y="1012.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">medrag eval</text>
+<text x="334" y="1032.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">same code path as</text>
+<text x="334" y="1052.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">the web UI</text>
+<rect x="580" y="950" width="222" height="130" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="596" y="990.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Deterministic checks</text>
+<text x="596" y="1012.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">declines, citations,</text>
+<text x="596" y="1032.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">key numbers, claims,</text>
+<text x="596" y="1052.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">ungrounded numbers</text>
+<rect x="842" y="950" width="222" height="130" rx="10" fill="#FFFFFF" stroke="#0E6B63" stroke-width="2.2"/>
+<text x="858" y="990.0" font-size="17" font-weight="700" fill="#0E6B63" text-anchor="start">RAGAS</text>
+<text x="858" y="1012.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">local Ollama judge:</text>
+<text x="858" y="1032.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">faithfulness, relevancy,</text>
+<text x="858" y="1052.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">context precision, recall</text>
+<rect x="1104" y="950" width="222" height="130" rx="10" fill="#FFFFFF" stroke="#B7C7C3" stroke-width="1.5"/>
+<text x="1120" y="990.0" font-size="17" font-weight="700" fill="#17252C" text-anchor="start">Reports</text>
+<text x="1120" y="1012.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">summary, successful and</text>
+<text x="1120" y="1032.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">failed answers, retrieval</text>
+<text x="1120" y="1052.0" font-size="14" font-weight="400" fill="#55666B" text-anchor="start">ablation, README block</text>
+<path d="M 278 1015 L 314 1015" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 540 1015 L 576 1015" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 802 1015 L 838 1015" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+<path d="M 1064 1015 L 1100 1015" fill="none" stroke="#4A5A60" stroke-width="1.8" marker-end="url(#head)"/>
+</svg>
