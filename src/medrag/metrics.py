@@ -58,11 +58,16 @@ def percentile(xs: list[float], q: float) -> float | None:
 
 # ---------------------------------------------------------------- outcomes
 
-SUCCESS_OUTCOMES = {"correct_answer", "correct_decline"}
+SUCCESS_OUTCOMES = {"correct_answer", "correct_decline", "acceptable_decline"}
 
 
 def classify(rec: dict[str, Any], faithfulness_threshold: float = 0.7, numeric_threshold: float = 0.5) -> dict[str, Any]:
-    """Label one answered question. Adds outcome, success, problems, gold_hit, gold_coverage, numeric_recall."""
+    """Label one answered question. Adds outcome, success, problems, gold_hit, gold_coverage, numeric_recall.
+
+    Answerable questions marked `accept_decline` (premise-correction questions) count a decline
+    as a success: correcting the premise with citations is best, declining is safe.
+    Problem priority for answered questions: wrong_citation > ungrounded_number > unfaithful > missing_key_facts.
+    """
     gold = set(rec.get("gold_dois") or [])
     cited = set(rec.get("cited_dois") or [])
     out: dict[str, Any] = {"problems": []}
@@ -70,7 +75,7 @@ def classify(rec: dict[str, Any], faithfulness_threshold: float = 0.7, numeric_t
     if not rec["answerable"]:
         out["outcome"] = "correct_decline" if rec["declined"] else "missed_decline"
     elif rec["declined"]:
-        out["outcome"] = "false_decline"
+        out["outcome"] = "acceptable_decline" if rec.get("accept_decline") else "false_decline"
     else:
         out["gold_hit"] = bool(gold & cited)
         out["gold_coverage"] = round(len(gold & cited) / len(gold), 4) if gold else None
@@ -78,6 +83,8 @@ def classify(rec: dict[str, Any], faithfulness_threshold: float = 0.7, numeric_t
         faith = (rec.get("ragas") or {}).get("faithfulness")
         if gold and not out["gold_hit"]:
             out["problems"].append("wrong_citation")
+        if rec.get("ungrounded_numbers"):
+            out["problems"].append("ungrounded_number")
         if _is_num(faith) and faith < faithfulness_threshold:
             out["problems"].append("unfaithful")
         if out["numeric_recall"] is not None and out["numeric_recall"] < numeric_threshold:
@@ -96,7 +103,9 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
 
     tp = sum(r["declined"] for r in unans)  # correctly declined
     fn = len(unans) - tp  # answered something that isn't in the corpus
-    fp = sum(r["declined"] for r in ans)  # declined something that is in the corpus
+    strict = [r for r in ans if not r.get("accept_decline")]
+    fp = sum(r["declined"] for r in strict)  # declined something that is in the corpus
+    acceptable = sum(r["declined"] for r in ans if r.get("accept_decline"))
     prec = tp / (tp + fp) if (tp + fp) else None
     rec = tp / (tp + fn) if (tp + fn) else None
     f1 = 2 * prec * rec / (prec + rec) if prec and rec else (0.0 if prec is not None and rec is not None else None)
@@ -130,6 +139,7 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
             "correct_declines": tp,
             "missed_declines": fn,
             "false_declines": fp,
+            "acceptable_declines": acceptable,
             "decline_precision": _r(prec),
             "decline_recall": _r(rec),
             "decline_f1": _r(f1),
@@ -143,6 +153,10 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
             "gold_hit_rate": mean(int(bool(r.get("gold_hit"))) for r in answered_ans) if answered_ans else None,
             "gold_coverage": mean(r.get("gold_coverage") for r in answered_ans),
             "answers_with_invalid_citation": sum(bool(r.get("invalid_citations")) for r in answered),
+            "answers_with_ungrounded_numbers": sum(bool(r.get("ungrounded_numbers")) for r in answered),
+            "missed_declines_with_ungrounded_numbers": sum(
+                bool(r.get("ungrounded_numbers")) for r in unans if not r["declined"]
+            ),
         },
         "numeric_recall": mean(r.get("numeric_recall") for r in answered_ans),
         "ragas": ragas,

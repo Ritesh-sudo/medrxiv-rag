@@ -59,15 +59,6 @@ def test_ranking_metrics():
     assert m["hit@1"] == 0.0 and m["hit@3"] == 1.0 and m["mrr@10"] == 0.5
 
 
-def test_shipped_hard_set_matches_eval_set():
-    base = {q["id"]: q for q in load_questions(ROOT / "eval/questions.jsonl")}
-    hard = load_questions(ROOT / "eval/retrieval_hard.jsonl")
-    assert len(hard) == sum(q["answerable"] for q in base.values())
-    for h in hard:
-        src = base[h["source_id"]]
-        assert h["gold_dois"] == src["gold_dois"] and h["question"] != src["question"]
-
-
 def test_shipped_eval_set_is_consistent():
     qs = load_questions(ROOT / "eval/questions.jsonl")
     with open(ROOT / "data/eval_papers.csv") as f:

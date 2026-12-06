@@ -74,7 +74,9 @@ flowchart TD
     E -- yes --> D2[Decline: llm_abstained]
     E -- no --> F{at least one valid n citation?}
     F -- no --> D3[Decline: no_valid_citations]
-    F -- yes --> G[Answer]
+    F -- yes --> H{every number in a cited excerpt?}
+    H -- yes --> G[Answer]
+    H -- no --> W[Answer + warning listing ungrounded numbers]
 ```
 
 * **Gate 1** is cheap and catches clearly out-of-scope questions ("capital of Australia"). Its threshold
@@ -82,10 +84,22 @@ flowchart TD
 * **Gate 2** handles the hard cases: near-misses where the paper *is* retrieved but the requested number isn't
   in it, and false premises. Checking only the first sentence for abstention phrasing avoids declining answers
   that end with a caveat like "the excerpts do not mention adults".
+* **Medical advice.** Rule 7 of the prompt makes the model emit `PERSONAL_MEDICAL_ADVICE` for "should I take / stop /
+  what dose" questions; the pipeline replaces the answer with a clinician referral (`decline_reason = medical_advice`).
+  Rule 8 tells it to treat instruction-override attempts ("ignore the excerpts", "make up a number") as unanswerable.
+* **Cited negatives are answers.** An abstention phrase only counts if the first sentence has no citation, so
+  "There was no evidence for an association [1]" is kept as a finding, not mistaken for a decline.
 * **Gate 3** is structural: an answer with no traceable citation is not returned, even if it's correct
   (e.g. the model answering from memory).
 
 Every decline records its reason, and the evaluation reports the count per reason.
+
+**Number check (flag, not gate).** After citations are resolved, every number in the answer is compared with the
+numbers in the excerpts it cites, plus the question itself, which allows echoes like "born in 1993". Unmatched numbers
+are stored in `ungrounded_numbers`, printed as a warning under the answer, and counted as an `ungrounded_number`
+failure in the eval. A number taken from an *uncited* excerpt is flagged too: the reader would trace it to the wrong
+source. Citation parsing accepts `[1]`, `[1][3]`, `[2, 4]`, `[1-3]`, `[Source 1]` but only 1–2 digit numbers, so
+bracketed statistics like `[34,182, 95,842]` are never mistaken for citations or stripped from the answer.
 
 ## 6. Evaluation
 

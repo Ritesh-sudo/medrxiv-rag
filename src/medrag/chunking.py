@@ -17,7 +17,9 @@ def _short_authors(authors: str, n: int = 3) -> str:
 
 
 def paper_to_text(p: Paper) -> str:
-    text = f"Abstract\n{p.abstract}"
+    # Label inline: on its own line, "Abstract" became a junk chunk whenever the abstract
+    # was longer than one chunk (the splitter can't merge it with the oversized next piece).
+    text = f"Abstract: {p.abstract}"
     if p.full_text:
         text += f"\n\n{p.full_text}"
     return text

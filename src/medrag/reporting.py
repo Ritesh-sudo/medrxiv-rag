@@ -17,6 +17,8 @@ OUTCOME_LABEL = {
     "wrong_citation": "Cited the wrong paper",
     "unfaithful": "Answer not supported by the retrieved context",
     "missing_key_facts": "Missing key facts from the reference",
+    "acceptable_decline": "Declined (acceptable for a premise-correction question)",
+    "ungrounded_number": "Answer contains numbers not found in the cited excerpts",
 }
 
 DIAGNOSIS = {
@@ -28,6 +30,9 @@ DIAGNOSIS = {
     "wrong_citation": "An answer was produced but none of the cited excerpts come from the gold paper.",
     "unfaithful": "The RAGAS judge found claims in the answer that the retrieved context does not support.",
     "missing_key_facts": "The answer omits or alters numbers that appear in the reference answer.",
+    "ungrounded_number": "The answer states numbers that appear in none of the excerpts it cites: an invented "
+    "figure, a calculation, or a number borrowed from an uncited excerpt. In medical text each of these is unsafe "
+    "to pass on unverified.",
 }
 
 
@@ -69,19 +74,20 @@ def summary_markdown(m: dict[str, Any], heading_level: int = 2) -> str:
         "",
         f"{h} Abstention (positive class = should decline)",
         "",
-        "| Correct declines | Missed declines | False declines | Precision | Recall | F1 | Answer rate on answerable |",
-        "|---|---|---|---|---|---|---|",
-        f"| {a['correct_declines']} | {a['missed_declines']} | {a['false_declines']} | {_fmt(a['decline_precision'])} | "
-        f"{_fmt(a['decline_recall'])} | {_fmt(a['decline_f1'])} | {_fmt(a['answer_rate_on_answerable'], True)} |",
+        "| Correct declines | Missed declines | False declines | Acceptable declines | Precision | Recall | F1 | Answer rate on answerable |",
+        "|---|---|---|---|---|---|---|---|",
+        f"| {a['correct_declines']} | {a['missed_declines']} | {a['false_declines']} | {a.get('acceptable_declines', 0)} | "
+        f"{_fmt(a['decline_precision'])} | {_fmt(a['decline_recall'])} | {_fmt(a['decline_f1'])} | "
+        f"{_fmt(a['answer_rate_on_answerable'], True)} |",
         "",
         f"Decline reasons: {', '.join(f'`{k}` x{v}' for k, v in a['decline_reasons'].items()) or 'none'}",
         "",
         f"{h} Citations",
         "",
-        "| Answers with >=1 valid citation | Cites the gold paper | Gold-paper coverage (multi-paper Qs) | Answers with out-of-range [n] | Numeric fact recall |",
-        "|---|---|---|---|---|",
+        "| Answers with >=1 valid citation | Cites the gold paper | Gold-paper coverage (multi-paper Qs) | Answers with out-of-range [n] | Answers with ungrounded numbers | Numeric fact recall |",
+        "|---|---|---|---|---|---|",
         f"| {_fmt(c['answers_with_valid_citation'], True)} | {_fmt(c['gold_hit_rate'], True)} | {_fmt(c['gold_coverage'], True)} | "
-        f"{c['answers_with_invalid_citation']} | {_fmt(m['numeric_recall'], True)} |",
+        f"{c['answers_with_invalid_citation']} | {c.get('answers_with_ungrounded_numbers', 0)} | {_fmt(m['numeric_recall'], True)} |",
         "",
         f"{h} By question type",
         "",
@@ -120,6 +126,9 @@ def _example_md(r: dict[str, Any]) -> str:
         for c in r["citations"]:
             gold = " (gold)" if c["doi"] in (r.get("gold_dois") or []) else ""
             lines.append(f"- [{c['n']}] {c['title']}, doi:[{c['doi']}](https://doi.org/{c['doi']}){gold}")
+    if r.get("ungrounded_numbers"):
+        nums = ", ".join(f"{x:g}" for x in r["ungrounded_numbers"])
+        lines.append(f"\n**Ungrounded numbers** (not in any cited excerpt): {nums}")
     scores = {k: v for k, v in (r.get("ragas") or {}).items() if v is not None}
     extra = []
     if scores:

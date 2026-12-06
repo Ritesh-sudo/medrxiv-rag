@@ -66,6 +66,10 @@ class AbstentionConfig(BaseModel):
         "I can't answer that from the indexed medRxiv reports. "
         "None of the retrieved excerpts contain the information needed."
     )
+    advice_message: str = (
+        "I can only report what the indexed medRxiv preprints found; I can't give personal medical advice "
+        "such as whether to take, stop, or dose a treatment. Please ask a clinician or pharmacist."
+    )
 
 
 class EvalConfig(BaseModel):

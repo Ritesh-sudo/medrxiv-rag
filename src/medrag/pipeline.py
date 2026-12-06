@@ -12,9 +12,17 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.retrievers import BaseRetriever
 
 from .config import AbstentionConfig, Config
-from .generation import PROMPT, Citation, format_context, is_abstention, resolve_citations, strip_citations
+from .generation import (
+    PROMPT,
+    Citation,
+    detect_abstention,
+    format_context,
+    resolve_citations,
+    strip_citations,
+    ungrounded_numbers,
+)
 
-DeclineReason = str  # "no_documents" | "low_retrieval_score" | "llm_abstained" | "no_valid_citations"
+DeclineReason = str  # no_documents | low_retrieval_score | llm_abstained | medical_advice | no_valid_citations
 
 
 @dataclass
@@ -25,6 +33,8 @@ class RAGResponse:
     decline_reason: DeclineReason | None = None
     citations: list[Citation] = field(default_factory=list)
     invalid_citations: list[int] = field(default_factory=list)
+    # Numbers in the answer that appear in none of the cited excerpts (flagged, not declined)
+    ungrounded_numbers: list[float] = field(default_factory=list)
     contexts: list[str] = field(default_factory=list)
     sources: list[dict[str, Any]] = field(default_factory=list)
     raw_output: str = ""
@@ -52,7 +62,11 @@ class RAGResponse:
     def render(self) -> str:
         if self.declined:
             return f"{self.answer}\n\n(declined: {self.decline_reason})"
-        lines = [self.answer, "", "Sources:"]
+        lines = [self.answer]
+        if self.ungrounded_numbers:
+            nums = ", ".join(f"{x:g}" for x in self.ungrounded_numbers)
+            lines += ["", f"WARNING: these numbers do not appear in the cited excerpts; verify before use: {nums}"]
+        lines += ["", "Sources:"]
         for c in self.citations:
             lines.append(f"  [{c.n}] {c.title} ({c.date}). medRxiv. https://doi.org/{c.doi}")
         return "\n".join(lines)
@@ -107,7 +121,7 @@ class RAGPipeline:
     def _decline(self, resp: RAGResponse, reason: DeclineReason) -> RAGResponse:
         resp.declined = True
         resp.decline_reason = reason
-        resp.answer = self.abstention.decline_message
+        resp.answer = self.abstention.advice_message if reason == "medical_advice" else self.abstention.decline_message
         resp.citations = []
         return resp
 
@@ -134,9 +148,10 @@ class RAGPipeline:
             raw = self.chain.invoke({"context": format_context(docs), "question": question}).strip()
             resp.raw_output = raw
 
-            # Gate 2: the model says the evidence is not there
-            if is_abstention(raw):
-                return self._decline(resp, "llm_abstained")
+            # Gate 2: the model says the evidence is not there, or the question asks for personal advice
+            reason = detect_abstention(raw)
+            if reason:
+                return self._decline(resp, reason)
 
             # Gate 3: every answer must be traceable to a retrieved excerpt
             citations, invalid = resolve_citations(raw, docs)
@@ -146,6 +161,9 @@ class RAGPipeline:
 
             resp.answer = raw
             resp.citations = citations
+            # Check: every number should come from a cited excerpt (or the question itself)
+            cited_text = [docs[c.n - 1].page_content for c in citations]
+            resp.ungrounded_numbers = ungrounded_numbers(raw, cited_text, question)
             return resp
         finally:
             resp.latency_s = round(time.perf_counter() - t0, 3)

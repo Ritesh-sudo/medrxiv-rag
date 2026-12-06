@@ -2,7 +2,7 @@
 
 | File | Committed | Description |
 |---|---|---|
-| `eval_papers.csv` | yes | The 33 medRxiv preprints the eval set targets (always fetched, regardless of the date window) |
+| `eval_papers.csv` | yes | The 72 medRxiv preprints the eval set targets (always fetched, regardless of the date window) |
 | `manifest.csv` | yes, after `medrag ingest` | Every paper in the corpus: DOI, version, posting date, category, license, title, URL |
 | `corpus/papers.jsonl` | no (rebuildable) | Titles, authors, abstracts (and optional full text) used for indexing |
 
