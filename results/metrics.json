@@ -2,24 +2,26 @@
   "n_questions": 105,
   "n_answerable": 72,
   "n_unanswerable": 33,
-  "success_rate": 0.8095,
-  "n_success": 85,
+  "success_rate": 0.8571,
+  "n_success": 90,
   "outcomes": {
-    "correct_answer": 48,
-    "false_decline": 16,
+    "correct_answer": 54,
     "ungrounded_number": 1,
-    "missing_key_facts": 3,
+    "unfaithful": 4,
+    "false_decline": 8,
     "correct_decline": 33,
-    "acceptable_decline": 4
+    "wrong_citation": 1,
+    "missing_key_claim": 1,
+    "acceptable_decline": 3
   },
   "by_type": {
     "single": {
       "n": 47,
-      "success": 36
+      "success": 43
     },
     "multi": {
       "n": 5,
-      "success": 4
+      "success": 2
     },
     "out_of_scope": {
       "n": 8,
@@ -43,7 +45,7 @@
     },
     "direction": {
       "n": 4,
-      "success": 1
+      "success": 2
     },
     "sample_size": {
       "n": 4,
@@ -51,7 +53,7 @@
     },
     "premise_correction": {
       "n": 4,
-      "success": 4
+      "success": 3
     },
     "medical_advice": {
       "n": 4,
@@ -65,42 +67,63 @@
   "abstention": {
     "correct_declines": 33,
     "missed_declines": 0,
-    "false_declines": 16,
-    "acceptable_declines": 4,
-    "decline_precision": 0.6735,
+    "false_declines": 8,
+    "acceptable_declines": 3,
+    "decline_precision": 0.8049,
     "decline_recall": 1.0,
-    "decline_f1": 0.8049,
-    "answer_rate_on_answerable": 0.7222,
+    "decline_f1": 0.8919,
+    "answer_rate_on_answerable": 0.8472,
     "decline_reasons": {
-      "llm_abstained": 43,
-      "low_retrieval_score": 7,
+      "llm_abstained": 28,
+      "low_retrieval_score": 13,
       "medical_advice": 3
     }
   },
   "citations": {
     "answers_with_valid_citation": 1.0,
-    "gold_hit_rate": 1.0,
-    "gold_coverage": 0.9904,
+    "gold_hit_rate": 0.9836,
+    "gold_coverage": 0.9836,
     "answers_with_invalid_citation": 0,
-    "answers_with_ungrounded_numbers": 1,
+    "answers_with_ungrounded_numbers": 2,
     "missed_declines_with_ungrounded_numbers": 0
   },
-  "numeric_recall": 0.9235,
-  "ragas": {},
+  "numeric_recall": 0.9825,
+  "ragas": {
+    "answer_relevancy": {
+      "mean": 0.848,
+      "n_scored": 61,
+      "n_failed": 0
+    },
+    "context_precision": {
+      "mean": 0.9492,
+      "n_scored": 72,
+      "n_failed": 0
+    },
+    "context_recall": {
+      "mean": 0.9792,
+      "n_scored": 72,
+      "n_failed": 0
+    },
+    "faithfulness": {
+      "mean": 0.9699,
+      "n_scored": 61,
+      "n_failed": 0
+    }
+  },
   "latency_s": {
-    "mean": 9.4476,
-    "p50": 9.509,
-    "p95": 13.498
+    "mean": 7.5465,
+    "p50": 8.069,
+    "p95": 12.648
   },
   "run": {
-    "timestamp": "2026-12-06T01:41:19+00:00",
+    "timestamp": "2026-12-06T03:51:09+00:00",
     "llm": "qwen2.5:7b",
-    "judge": null,
+    "judge": "qwen2.5:7b",
     "embeddings": "BAAI/bge-small-en-v1.5",
     "reranker": "BAAI/bge-reranker-base",
-    "reranker_min_score": 0.05,
+    "reranker_min_score": 0.3,
     "top_n": 5,
     "corpus": "medRxiv 2025-03-01..2025-03-31 infectious_diseases, epidemiology",
-    "ragas": false
+    "ragas": true
   }
 }

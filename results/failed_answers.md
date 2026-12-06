@@ -1,146 +1,59 @@
-# Failed answers (20/105)
+# Failed answers (15/105)
 
 Each failure includes the retrieved excerpts and a diagnosis of which stage broke.
 
-### q02 · single · Declined an answerable question
+### q08 · single · Answer contains numbers not found in the cited excerpts
 
-**Question:** How many additional tuberculosis episodes and deaths in 2021 were attributed to COVID-19 disruptions to case detection in Viet Nam?
+**Question:** What proportion of newborns given novel oral poliovirus vaccine type 2 in Bangladesh had stool neutralizing activity at 4 and 8 weeks?
 
-**Expected:** The modelling estimated about 2,000 additional TB episodes and 1,100 additional TB deaths in 2021 due to COVID-19-related disruption of case detection.
+**Expected:** Stool neutralization was positive in 51.8% (57/110) of nOPV2 recipients at 4 weeks and 90.0% (99/110) at 8 weeks, in a placebo-controlled trial of 215 newborns.
 
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
-
-*Declined via `llm_abstained`; top re-ranker score 1.000.*
-
-<details><summary>Retrieved excerpts</summary>
-
-1. IMPACT OF CASE DETECTION AND COVID-19-RELATED DISRUPTIONS ON TUBERCULOSIS IN VIETNAM: A MODELLING ANALYSIS (doi:10.1101/2025.02.27.25323053), rerank 1.000 **(gold)**
-2. IMPACT OF CASE DETECTION AND COVID-19-RELATED DISRUPTIONS ON TUBERCULOSIS IN VIETNAM: A MODELLING ANALYSIS (doi:10.1101/2025.02.27.25323053), rerank 0.995 **(gold)**
-3. Excess mortality in England and Scotland in 2022: The long shadow of austerity and the return to an unacceptable pre-pandemic baseline (doi:10.1101/2025.03.03.25323230), rerank 0.970
-4. Optimising COVID-19 Episode Identification Using Serology and PCR/Rapid Antigen Testing: Insights from the BRACE Trial (doi:10.1101/2025.03.12.25323795), rerank 0.919
-5. Deaths averted by vaccination due to reduced transmission can exceed those from direct protection of vaccinated individuals for SARS-CoV-2 (doi:10.1101/2021.10.25.21265500), rerank 0.607
-
-</details>
-
-**Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
-
-### q09 · single · Declined an answerable question
-
-**Question:** What risk ratio for endometriosis was associated with Lyme disease in electronic health record data?
-
-**Expected:** Lyme disease was associated with a risk ratio of 1.93 for endometriosis; other risk ratios were 1.5 for menorrhagia, 1.62 for miscarriage and 1.42 for fibroids.
-
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
-
-*Declined via `llm_abstained`; top re-ranker score 0.943.*
-
-<details><summary>Retrieved excerpts</summary>
-
-1. Lyme disease increases risk for multiple gynecological conditions (doi:10.1101/2025.03.03.25323258), rerank 0.943 **(gold)**
-2. Discrepancies in widely used serological methods to detect Borrelia infections may cause missed Lyme diagnoses (doi:10.1101/2025.03.24.25323417), rerank 0.125
-3. Lyme disease increases risk for multiple gynecological conditions (doi:10.1101/2025.03.03.25323258), rerank 0.011 **(gold)**
-4. The 2025 Los Angeles Wildfires and Outpatient Acute Healthcare Utilization (doi:10.1101/2025.03.13.25323617), rerank 0.007
-5. Discrepancies in widely used serological methods to detect Borrelia infections may cause missed Lyme diagnoses (doi:10.1101/2025.03.24.25323417), rerank 0.007
-
-</details>
-
-**Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
-
-### q11 · single · Declined an answerable question
-
-**Question:** How much did pneumococcal serotype 38 increase among invasive disease cases in young children in Germany and Poland?
-
-**Expected:** Among children aged 0–4, serotype 38 rose from 4.3% to 17.1% of invasive pneumococcal disease in Germany and from 4.0% to 15.8% in Poland, with no comparable rise in the Netherlands.
-
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
-
-*Declined via `llm_abstained`; top re-ranker score 0.998.*
-
-<details><summary>Retrieved excerpts</summary>
-
-1. Streptococcus pneumoniae serotype 38 emerges as one of the dominant serotypes causing invasive pneumococcal disease in Germany and Poland, but not in the Netherlands (doi:10.1101/2025.03.04.25323220), rerank 0.998 **(gold)**
-2. Streptococcus pneumoniae serotype 38 emerges as one of the dominant serotypes causing invasive pneumococcal disease in Germany and Poland, but not in the Netherlands (doi:10.1101/2025.03.04.25323220), rerank 0.881 **(gold)**
-3. The Impact of COVID-19 Non-Pharmaceutical Interventions on Notifiable Infectious Diseases in Poland: A Comprehensive Analysis from 2014-2022 (doi:10.1101/2025.03.05.25323398), rerank 0.042
-4. Serotype-specific pneumococcal invasiveness: a global meta-analysis of paired estimates of disease incidence and carriage prevalence (doi:10.1101/2025.03.03.25323223), rerank 0.008
-5. The Impact of COVID-19 Non-Pharmaceutical Interventions on Notifiable Infectious Diseases in Poland: A Comprehensive Analysis from 2014-2022 (doi:10.1101/2025.03.05.25323398), rerank 0.005
-
-</details>
-
-**Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
-
-### q13 · single · Answer contains numbers not found in the cited excerpts
-
-**Question:** In the Finnish Twin Cohort, how was each additional stressful life event associated with breast cancer risk?
-
-**Expected:** Each additional stressful life event was associated with a hazard ratio of 1.05 (95% CI 1.02–1.08) for breast cancer, among 10,342 women followed for 36 years with 719 cases.
-
-**Pipeline answer:** Each additional stressful life event was associated with a 5% increased risk of breast cancer, with a hazard ratio of 1.05 per event (95% CI 1.02-1.08) [1].
+**Pipeline answer:** 51.8% (99/110) of nOPV2-vaccinated newborns had positive PV2-specific neutralization in stool at 4 weeks, and 90.0% (100/110) had positive neutralization at 8 weeks [1].
 
 **Citations:**
-- [1] Long-Term Impact of Stressful Life Events on Breast Cancer Risk: A 36-Year Genetically Informed Prospective Study in the Finnish Twin Cohort, doi:[10.1101/2024.08.27.24312571](https://doi.org/10.1101/2024.08.27.24312571) (gold)
+- [1] Intestinal mucosal immune responses to novel oral poliovirus vaccine type 2 in newborns, doi:[10.1101/2025.03.05.25323405](https://doi.org/10.1101/2025.03.05.25323405) (gold)
 
-**Ungrounded numbers** (not in any cited excerpt): 5
+**Ungrounded numbers** (not in any cited excerpt): 100
 
-**Scores:** key-number recall 1.00
+**Scores:** faithfulness 1.00, answer_relevancy 0.81, context_precision 1.00, context_recall 1.00; key-number recall 1.00
 
 <details><summary>Retrieved excerpts</summary>
 
-1. Long-Term Impact of Stressful Life Events on Breast Cancer Risk: A 36-Year Genetically Informed Prospective Study in the Finnish Twin Cohort (doi:10.1101/2024.08.27.24312571), rerank 0.998 **(gold)**
-2. Long-Term Impact of Stressful Life Events on Breast Cancer Risk: A 36-Year Genetically Informed Prospective Study in the Finnish Twin Cohort (doi:10.1101/2024.08.27.24312571), rerank 0.997 **(gold)**
-3. Associations of Smoking Status and Leisure-time Physical Activity with Waist Circumference Change: Ten-year Follow-up among Twin Adults (doi:10.1101/2024.09.26.24314418), rerank 0.049
-4. Midlife and old-age cardiovascular risk factors, educational attainment, and cognition at 90-years - population-based study with 48-years of follow-up (doi:10.1101/2025.03.04.25323082), rerank 0.033
-5. Heterogenous associations of polygenic indices of 35 traits with mortality (doi:10.1101/2025.03.14.25323952), rerank 0.004
+1. Intestinal mucosal immune responses to novel oral poliovirus vaccine type 2 in newborns (doi:10.1101/2025.03.05.25323405), rerank 1.000 **(gold)**
+2. Intestinal mucosal immune responses to novel oral poliovirus vaccine type 2 in newborns (doi:10.1101/2025.03.05.25323405), rerank 0.079 **(gold)**
+3. Strain-specific anti-RBD IgG antibody titers against the WT, XBB.1.5, JN.1, and KP.3 strains consistently correlate with neutralizing activity following SARS-CoV-2 XBB.1.5-adapted mRNA vaccination. (doi:10.1101/2025.03.13.25323892), rerank 0.024
+4. Leveraging paired serology to estimate the incidence of typhoidal Salmonella infection in the STRATAA study (doi:10.1101/2025.03.15.25324021), rerank 0.002
+5. Expanding cholera serosurveillance to vaccinated populations (doi:10.1101/2025.03.09.25323598), rerank 0.001
 
 </details>
 
 **Diagnosis:** The answer states numbers that appear in none of the excerpts it cites: an invented figure, a calculation, or a number borrowed from an uncited excerpt. In medical text each of these is unsafe to pass on unverified. Gold paper retrieved: **yes**.
 
-### q20 · single · Missing key facts from the reference
+### q24 · single · Answer not supported by the retrieved context
 
-**Question:** What was the pooled odds ratio of early-term birth after three consecutive heat-wave days in the eight-state US study?
+**Question:** What genomic feature was shared by all recent human metapneumovirus genomes sequenced in western Washington, and which sublineage was most prevalent?
 
-**Expected:** Three consecutive heat-wave days were associated with a pooled odds ratio of 1.018 (95% CI 1.011–1.026) for early-term birth.
+**Expected:** All genomes carried a 111-nucleotide duplication in the G gene, and the A2b2 sublineage was the most prevalent.
 
-**Pipeline answer:** The pooled odds ratio of early-term birth after three consecutive heat-wave days in the eight-state US study was 1.015 [1].
+**Pipeline answer:** All recent human metapneumovirus (hMPV) genomes sequenced in western Washington, including those from November 2024 to January 2025, carried a 111-nt G gene duplication [1][2]. The A2b2 sublineage was most prevalent [1][2].
 
 **Citations:**
-- [1] Preterm and early-term delivery after heat waves in eight US states: A case-crossover study using the High-resolution Urban Meteorology for Impacts Dataset (HUMID), doi:[10.1101/2025.03.04.25323373](https://doi.org/10.1101/2025.03.04.25323373) (gold)
+- [1] Phylodynamics of Human Metapneumovirus and Evidence for a Duplication-Deletion Model in G-Gene Variant Evolution, doi:[10.1101/2025.02.27.25322691](https://doi.org/10.1101/2025.02.27.25322691) (gold)
+- [2] Phylodynamics of Human Metapneumovirus and Evidence for a Duplication-Deletion Model in G-Gene Variant Evolution, doi:[10.1101/2025.02.27.25322691](https://doi.org/10.1101/2025.02.27.25322691) (gold)
 
-**Scores:** key-number recall 0.00
-
-<details><summary>Retrieved excerpts</summary>
-
-1. Preterm and early-term delivery after heat waves in eight US states: A case-crossover study using the High-resolution Urban Meteorology for Impacts Dataset (HUMID) (doi:10.1101/2025.03.04.25323373), rerank 1.000 **(gold)**
-2. Preterm and early-term delivery after heat waves in eight US states: A case-crossover study using the High-resolution Urban Meteorology for Impacts Dataset (HUMID) (doi:10.1101/2025.03.04.25323373), rerank 0.995 **(gold)**
-3. Loneliness in adults with cardiovascular disease and their social and emotional support needs: Implications for Hispanic adults from the 2023 Behavioral Risk Factor Surveillance System (doi:10.1101/2025.03.19.25324276), rerank 0.008
-4. Characterizing antimicrobial selection pressure on resistance across four major causes of infections: Insights from the US Veterans Affairs Healthcare System, 2007-2021 (doi:10.1101/2025.03.12.25323875), rerank 0.000
-5. Variant connective tissue as a risk factor for Long COVID: a case-control study (doi:10.1101/2025.02.27.25323047), rerank 0.000
-
-</details>
-
-**Diagnosis:** The answer omits or alters numbers that appear in the reference answer. Gold paper retrieved: **yes**.
-
-### q23 · single · Declined an answerable question
-
-**Question:** How was high cardiorespiratory fitness associated with becoming amyloid-beta positive in people who were amyloid-negative at baseline?
-
-**Expected:** High cardiorespiratory fitness was associated with a hazard ratio of 0.42 (95% CI 0.20–0.88) for becoming amyloid-beta positive, in 533 participants followed for a mean of 6.0 years.
-
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
-
-*Declined via `llm_abstained`; top re-ranker score 0.987.*
+**Scores:** faithfulness 0.50, answer_relevancy 0.90, context_precision 0.87, context_recall 1.00; key-number recall 1.00
 
 <details><summary>Retrieved excerpts</summary>
 
-1. The impact of cardiorespiratory fitness on Alzheimer's disease biomarkers and their relationships with cognitive decline. (doi:10.1101/2025.03.03.25323245), rerank 0.987 **(gold)**
-2. The impact of cardiorespiratory fitness on Alzheimer's disease biomarkers and their relationships with cognitive decline. (doi:10.1101/2025.03.03.25323245), rerank 0.736 **(gold)**
-3. Associations of Smoking Status and Leisure-time Physical Activity with Waist Circumference Change: Ten-year Follow-up among Twin Adults (doi:10.1101/2024.09.26.24314418), rerank 0.003
-4. Associations of Perceived Neighborhood Factors and Alzheimer's Disease Polygenic Score with Cognition: Evidence from the Health and Retirement Study (doi:10.1101/2025.03.14.25324002), rerank 0.002
-5. Proteomics signature of physical activity and risk of multimorbidity of cancer and cardiometabolic diseases (doi:10.1101/2025.03.26.25324689), rerank 0.001
+1. Phylodynamics of Human Metapneumovirus and Evidence for a Duplication-Deletion Model in G-Gene Variant Evolution (doi:10.1101/2025.02.27.25322691), rerank 1.000 **(gold)**
+2. Phylodynamics of Human Metapneumovirus and Evidence for a Duplication-Deletion Model in G-Gene Variant Evolution (doi:10.1101/2025.02.27.25322691), rerank 0.967 **(gold)**
+3. Wastewater-based sequencing of Respiratory Syncytial Virus enables tracking of lineages and identifying mutations at antigenic sites (doi:10.1101/2025.02.28.25321637), rerank 0.064
+4. Hospital air sampling enables surveillance of respiratory virus infections and genomes (doi:10.1101/2025.03.18.25324190), rerank 0.012
+5. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.005
 
 </details>
 
-**Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
+**Diagnosis:** The RAGAS judge found claims in the answer that the retrieved context does not support. Gold paper retrieved: **yes**.
 
 ### q25 · single · Declined an answerable question
 
@@ -152,105 +65,147 @@ Each failure includes the retrieved excerpts and a diagnosis of which stage brok
 
 *Declined via `llm_abstained`; top re-ranker score 1.000.*
 
+**Scores:** context_precision 1.00, context_recall 1.00
+
 <details><summary>Retrieved excerpts</summary>
 
 1. Excess mortality in England and Scotland in 2022: The long shadow of austerity and the return to an unacceptable pre-pandemic baseline (doi:10.1101/2025.03.03.25323230), rerank 1.000 **(gold)**
 2. Excess mortality in England and Scotland in 2022: The long shadow of austerity and the return to an unacceptable pre-pandemic baseline (doi:10.1101/2025.03.03.25323230), rerank 1.000 **(gold)**
-3. Excess respiratory, circulatory, neoplasm and other mortality rates during the Covid-19 pandemic in the EU and their implications (doi:10.1101/2025.03.07.25322542), rerank 0.004
-4. The 2025 Los Angeles Wildfires and Outpatient Acute Healthcare Utilization (doi:10.1101/2025.03.13.25323617), rerank 0.003
+3. The 2025 Los Angeles Wildfires and Outpatient Acute Healthcare Utilization (doi:10.1101/2025.03.13.25323617), rerank 0.005
+4. Excess respiratory, circulatory, neoplasm and other mortality rates during the Covid-19 pandemic in the EU and their implications (doi:10.1101/2025.03.07.25322542), rerank 0.004
 5. Heterogenous associations of polygenic indices of 35 traits with mortality (doi:10.1101/2025.03.14.25323952), rerank 0.003
 
 </details>
 
 **Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
 
-### q39 · single · Declined an answerable question
+### q26 · multi · Answer not supported by the retrieved context
 
-**Question:** How many US hospitalizations did influenza vaccination prevent in the 2022-2023 season, and what share came from reduced susceptibility and onward transmission?
+**Question:** What did the two CRISPR-based tuberculosis studies report about detecting TB directly from sputum?
 
-**Expected:** Vaccination prevented an estimated 67,931 hospitalizations nationally in 2022-2023, and 61% of averted hospitalizations were attributed to reduced susceptibility and onward transmission.
+**Expected:** The streamlined point-of-care CRISPR test had a limit of detection of 69.0 CFU/mL and showed 100% sensitivity (6/6) and specificity (7/7) on 13 sputum samples; the co-extraction study's CRISPR assay was positive in 17 of 21 sputum samples (81%).
 
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
+**Pipeline answer:** [1] The two CRISPR-based tuberculosis studies reported that the assays exhibited sensitivity over a wide range of bacterial loads (105 to 102 CFU/mL) in sputum. The limit of detection (LoD) of the assay was determined to be 69.0 (51.0 - 86.9) CFU/mL for Mtb strain H37Rv spiked in sputum and 80.5 (59.4 - 101.6) CFU/mL for M. bovis BCG. [2] [3]
 
-*Declined via `llm_abstained`; top re-ranker score 1.000.*
+**Citations:**
+- [1] A Streamlined Point-of-Care CRISPR Test for Tuberculosis Detection Directly from Sputum, doi:[10.1101/2025.02.19.25322517](https://doi.org/10.1101/2025.02.19.25322517) (gold)
+- [2] A Streamlined Point-of-Care CRISPR Test for Tuberculosis Detection Directly from Sputum, doi:[10.1101/2025.02.19.25322517](https://doi.org/10.1101/2025.02.19.25322517) (gold)
+- [3] Simplified Co-extraction of total Nucleic Acids from Respiratory Samples for detection of Mycobacterium tuberculosis and SARS-CoV-2 optimized for compatibility across Diagnostic Platforms, doi:[10.1101/2025.02.27.25322880](https://doi.org/10.1101/2025.02.27.25322880) (gold)
+
+**Scores:** faithfulness 0.67, answer_relevancy 0.83, context_precision 1.00, context_recall 1.00; key-number recall 0.50
 
 <details><summary>Retrieved excerpts</summary>
 
-1. Estimated Impact of 2022-2023 Influenza Vaccines on Annual Hospital Burden in the United States (doi:10.1101/2025.03.14.25323919), rerank 1.000 **(gold)**
-2. Estimated Impact of 2022-2023 Influenza Vaccines on Annual Hospital Burden in the United States (doi:10.1101/2025.03.14.25323919), rerank 1.000 **(gold)**
-3. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.054
-4. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.034
-5. Population Immunity to Hemagglutinin Head, Stalk and Neuraminidase of Highly Pathogenic Avian Influenza 2.3.4.4b A(H5N1) viruses in the United States and the Impact of Seasonal Influenza on A(H5N1) Immunity (doi:10.1101/2025.03.30.25323419), rerank 0.022
+1. A Streamlined Point-of-Care CRISPR Test for Tuberculosis Detection Directly from Sputum (doi:10.1101/2025.02.19.25322517), rerank 0.994 **(gold)**
+2. A Streamlined Point-of-Care CRISPR Test for Tuberculosis Detection Directly from Sputum (doi:10.1101/2025.02.19.25322517), rerank 0.979 **(gold)**
+3. Simplified Co-extraction of total Nucleic Acids from Respiratory Samples for detection of Mycobacterium tuberculosis and SARS-CoV-2 optimized for compatibility across Diagnostic Platforms (doi:10.1101/2025.02.27.25322880), rerank 0.723 **(gold)**
+4. Simplified Co-extraction of total Nucleic Acids from Respiratory Samples for detection of Mycobacterium tuberculosis and SARS-CoV-2 optimized for compatibility across Diagnostic Platforms (doi:10.1101/2025.02.27.25322880), rerank 0.523 **(gold)**
+5. The long-term risk of tuberculosis among individuals with Xpert Ultra "trace" screening results: a longitudinal follow-up study (doi:10.1101/2025.03.20.25324205), rerank 0.045
+
+</details>
+
+**Diagnosis:** The RAGAS judge found claims in the answer that the retrieved context does not support. Gold paper retrieved: **yes**.
+
+### q27 · multi · Declined an answerable question
+
+**Question:** What did the two Netherlands studies find about the bivalent HPV vaccination programme?
+
+**Expected:** The national linkage study found 91.5% effectiveness against invasive cervical cancer in fully vaccinated women, and the indirect-effect study found a 70.9% reduction in HPV16 incidence among unvaccinated women.
+
+**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
+
+*Declined via `llm_abstained`; top re-ranker score 0.467.*
+
+**Scores:** context_precision 0.00, context_recall 1.00
+
+<details><summary>Retrieved excerpts</summary>
+
+1. The effect of bivalent HPV vaccination against invasive cervical cancer and CIN3+ in the Netherlands: a national linkage study (doi:10.1101/2025.02.27.25322519), rerank 0.467 **(gold)**
+2. The indirect effect of the bivalent human papillomavirus vaccination program: an observational cohort study (doi:10.1101/2025.02.28.25323074), rerank 0.249 **(gold)**
+3. The effect of bivalent HPV vaccination against invasive cervical cancer and CIN3+ in the Netherlands: a national linkage study (doi:10.1101/2025.02.27.25322519), rerank 0.244 **(gold)**
+4. The effect of bivalent HPV vaccination against invasive cervical cancer and CIN3+ in the Netherlands: a national linkage study (doi:10.1101/2025.02.27.25322519), rerank 0.181 **(gold)**
+5. The indirect effect of the bivalent human papillomavirus vaccination program: an observational cohort study (doi:10.1101/2025.02.28.25323074), rerank 0.150 **(gold)**
 
 </details>
 
 **Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
 
-### q42 · single · Declined an answerable question
+### q41 · single · Answer not supported by the retrieved context
 
-**Question:** What usability score did the Truenat TB test receive from professional users in Mozambique and Tanzania?
+**Question:** What limit of detection did the Seattle H5 influenza subtyping RT-qPCR assay achieve, and were any H5 positives found?
 
-**Expected:** Truenat received a median System Usability Scale score of 90 out of 100.
+**Expected:** The assay's limit of detection was 230 copies/mL; none of 590 influenza A-positive specimens and none of 85 clinical H5 tests were H5-positive.
+
+**Pipeline answer:** The Seattle H5 influenza subtyping RT-qPCR assay achieved a limit of detection of 230 copies/mL [2]. No H5 positives were detected in the 675 samples collected between March 2024 and February 2025 [1].
+
+**Citations:**
+- [2] Validation of H5 influenza virus subtyping RT-qPCR assay and low prevalence of H5 detection in 2024-2025 influenza virus season, doi:[10.1101/2025.03.17.25324122](https://doi.org/10.1101/2025.03.17.25324122) (gold)
+- [1] Validation of H5 influenza virus subtyping RT-qPCR assay and low prevalence of H5 detection in 2024-2025 influenza virus season, doi:[10.1101/2025.03.17.25324122](https://doi.org/10.1101/2025.03.17.25324122) (gold)
+
+**Scores:** faithfulness 0.50, answer_relevancy 0.84, context_precision 1.00, context_recall 1.00; key-number recall 1.00
+
+<details><summary>Retrieved excerpts</summary>
+
+1. Validation of H5 influenza virus subtyping RT-qPCR assay and low prevalence of H5 detection in 2024-2025 influenza virus season (doi:10.1101/2025.03.17.25324122), rerank 0.999 **(gold)**
+2. Validation of H5 influenza virus subtyping RT-qPCR assay and low prevalence of H5 detection in 2024-2025 influenza virus season (doi:10.1101/2025.03.17.25324122), rerank 0.994 **(gold)**
+3. A Streamlined Point-of-Care CRISPR Test for Tuberculosis Detection Directly from Sputum (doi:10.1101/2025.02.19.25322517), rerank 0.090
+4. Octopi 2.0: Open and Scalable Microscopy Platform for AI-powered Diagnostic Applications (doi:10.1101/2025.03.21.25324364), rerank 0.050
+5. Performance characteristics of the SARS-CoV-2 Isothermal Molecular Assay for point-of-care molecular diagnosis of SARS-CoV-2 (doi:10.1101/2025.03.29.25324880), rerank 0.035
+
+</details>
+
+**Diagnosis:** The RAGAS judge found claims in the answer that the retrieved context does not support. Gold paper retrieved: **yes**.
+
+### q62 · subgroup · Declined an answerable question
+
+**Question:** Across all patients (not only women), what was the hazard ratio for hair loss with semaglutide versus bupropion-naltrexone, and was it significant?
+
+**Expected:** Across all patients the hazard ratio was 1.52 (95% CI 0.86-2.69), which was not statistically significant.
 
 **Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
 
 *Declined via `llm_abstained`; top re-ranker score 1.000.*
 
+**Scores:** context_precision 1.00, context_recall 1.00
+
 <details><summary>Retrieved excerpts</summary>
 
-1. User perspectives on the Molbio Truenat platform and Tuberculosis assays for decentralized testing in Mozambique and Tanzania (doi:10.1101/2025.03.16.25324071), rerank 1.000 **(gold)**
-2. User perspectives on the Molbio Truenat platform and Tuberculosis assays for decentralized testing in Mozambique and Tanzania (doi:10.1101/2025.03.16.25324071), rerank 0.826 **(gold)**
-3. Uptake and feasibility of task-shifting of Xpert MTB/RIF Ultra testing from laboratory technicians to nurses to increase access and reduce time to results: a multi-country mixed method research (doi:10.1101/2025.03.24.25324527), rerank 0.001
-4. Tuberculosis disease severity assessment using clinical variables and radiology enabled by artificial intelligence. (doi:10.1101/2024.08.19.24311411), rerank 0.001
-5. Seasonal variation and interspecies dynamics among Plasmodium falciparum and ovale species in Bagamoyo, Tanzania (doi:10.1101/2025.03.12.25323778), rerank 0.000
+1. Risk of Hair Loss with Semaglutide for Weight Loss (doi:10.1101/2025.02.23.25322568), rerank 1.000 **(gold)**
+2. Are Statins Optimally Prescribed to Reduce Stroke Risk in Patients with Hypercholesterolaemia? A population-based Longitudinal Study Using Electronic Health Records in South London (2005-2021) (doi:10.1101/2025.03.10.25323670), rerank 0.028
+3. The indirect effect of the bivalent human papillomavirus vaccination program: an observational cohort study (doi:10.1101/2025.02.28.25323074), rerank 0.015
+4. High-Throughput Screening for Prescribing Cascades Among Real-World Angiotensin-II Receptor Blockers (ARBs) Initiators (doi:10.1101/2025.03.10.25323711), rerank 0.007
+5. Age- and Sex-Specific Prevalence of Lower Urinary Tract Symptoms in Pediatric and Young Adults in a Swedish National Cohort (doi:10.1101/2025.03.15.25324030), rerank 0.003
 
 </details>
 
 **Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
 
-### q43 · single · Declined an answerable question
+### q64 · subgroup · Cited the wrong paper
 
-**Question:** How many macrolide-resistant Bordetella pertussis cases were identified in France in 2024?
+**Question:** Among female HFE C282Y homozygotes in UK Biobank, how common was chondrocalcinosis and was the association significant?
 
-**Expected:** 14 macrolide-resistant cases were identified between February and November 2024, compared against 1,571 susceptible isolates.
+**Expected:** Chondrocalcinosis affected 6.0% (8/134) of female homozygotes, with an OR of 1.98 (0.58-6.76), which was not significant; in males it was 15.9% with an OR of 7.76.
 
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
+**Pipeline answer:** 6.0% (8/134) of female HFE C282Y homozygotes had knee chondrocalcinosis, but the odds of chondrocalcinosis were not significantly higher in C282Y homozygotes (OR=1.98, 95% CI: 0.58-6.76, p=0.273) [3].
 
-*Declined via `llm_abstained`; top re-ranker score 1.000.*
+**Citations:**
+- [3] Early-life Varicella Infection and Long-term Protective Associations with Chronic Disease Risk: A UK Biobank Cohort Study, doi:[10.1101/2025.03.26.25324685](https://doi.org/10.1101/2025.03.26.25324685)
 
-<details><summary>Retrieved excerpts</summary>
+**Ungrounded numbers** (not in any cited excerpt): 0.273, 0.58, 1.98, 6, 6.76, 8, 134
 
-1. Emergence of macrolide-resistant Bordetella pertussis in France, 2024: out of China (doi:10.1101/2025.03.15.25324024), rerank 1.000 **(gold)**
-2. Emergence of macrolide-resistant Bordetella pertussis in France, 2024: out of China (doi:10.1101/2025.03.15.25324024), rerank 0.996 **(gold)**
-3. How re-infections and newborns can change the visible and hidden epidemic dynamics? (doi:10.1101/2025.03.20.25324314), rerank 0.085
-4. Combining demographic shifts with age-based resistance prevalence: a modelling estimate of future AMR burden in Europe and implications for targets (doi:10.1101/2025.03.20.25324297), rerank 0.033
-5. Retrospective Wastewater Based Tracking of Measles Outbreak in Canton of Vaud, Switzerland: January - March 2024 (doi:10.1101/2025.03.11.25322836), rerank 0.008
-
-</details>
-
-**Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
-
-### q47 · single · Declined an answerable question
-
-**Question:** What was the odds ratio for a successful drug-resistant TB treatment outcome during COVID-19 in Sierra Leone?
-
-**Expected:** The odds of a successful outcome during COVID-19 were lower, with an OR of 0.58 (95% CI 0.42 to 0.82); treatment completion fell from 74.7% before COVID to 63.3% during COVID.
-
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
-
-*Declined via `llm_abstained`; top re-ranker score 1.000.*
+**Scores:** faithfulness 1.00, answer_relevancy 0.88, context_precision 1.00, context_recall 1.00; key-number recall 1.00
 
 <details><summary>Retrieved excerpts</summary>
 
-1. Effect of the COVID-19 pandemic on drug-resistant tuberculosis treatment outcomes at a national referral hospital in Sierra Leone, 2017 to 2022: a retrospective study (doi:10.1101/2025.03.17.25324153), rerank 1.000 **(gold)**
-2. Effect of the COVID-19 pandemic on drug-resistant tuberculosis treatment outcomes at a national referral hospital in Sierra Leone, 2017 to 2022: a retrospective study (doi:10.1101/2025.03.17.25324153), rerank 1.000 **(gold)**
-3. Ocular Antibiotic Use in Young Danish Children from 2016 to 2023 (doi:10.1101/2025.02.26.25322849), rerank 0.668
-4. Tuberculosis disease severity assessment using clinical variables and radiology enabled by artificial intelligence. (doi:10.1101/2024.08.19.24311411), rerank 0.541
-5. IMPACT OF CASE DETECTION AND COVID-19-RELATED DISRUPTIONS ON TUBERCULOSIS IN VIETNAM: A MODELLING ANALYSIS (doi:10.1101/2025.02.27.25323053), rerank 0.455
+1. Chondrocalcinosis and the haemochromatosis linked HFE C282Y homozygous variant in the UK Biobank (doi:10.1101/2025.03.18.25324165), rerank 0.999 **(gold)**
+2. Chondrocalcinosis and the haemochromatosis linked HFE C282Y homozygous variant in the UK Biobank (doi:10.1101/2025.03.18.25324165), rerank 0.850 **(gold)**
+3. Early-life Varicella Infection and Long-term Protective Associations with Chronic Disease Risk: A UK Biobank Cohort Study (doi:10.1101/2025.03.26.25324685), rerank 0.043
+4. A Sex-specific Mendelian Randomization-Phenome-Wide Association Study of Body Mass Index (doi:10.1101/2024.09.12.24313524), rerank 0.018
+5. Proteomics signature of physical activity and risk of multimorbidity of cancer and cardiometabolic diseases (doi:10.1101/2025.03.26.25324689), rerank 0.007
 
 </details>
 
-**Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
+**Diagnosis:** An answer was produced but none of the cited excerpts come from the gold paper. Gold paper retrieved: **yes**.
 
 ### q65 · subgroup · Declined an answerable question
 
@@ -262,35 +217,15 @@ Each failure includes the retrieved excerpts and a diagnosis of which stage brok
 
 *Declined via `llm_abstained`; top re-ranker score 0.999.*
 
+**Scores:** context_precision 1.00, context_recall 1.00
+
 <details><summary>Retrieved excerpts</summary>
 
 1. Preterm and early-term delivery after heat waves in eight US states: A case-crossover study using the High-resolution Urban Meteorology for Impacts Dataset (HUMID) (doi:10.1101/2025.03.04.25323373), rerank 0.999 **(gold)**
-2. Preterm and early-term delivery after heat waves in eight US states: A case-crossover study using the High-resolution Urban Meteorology for Impacts Dataset (HUMID) (doi:10.1101/2025.03.04.25323373), rerank 0.896 **(gold)**
-3. Loneliness in adults with cardiovascular disease and their social and emotional support needs: Implications for Hispanic adults from the 2023 Behavioral Risk Factor Surveillance System (doi:10.1101/2025.03.19.25324276), rerank 0.012
+2. Preterm and early-term delivery after heat waves in eight US states: A case-crossover study using the High-resolution Urban Meteorology for Impacts Dataset (HUMID) (doi:10.1101/2025.03.04.25323373), rerank 0.874 **(gold)**
+3. Loneliness in adults with cardiovascular disease and their social and emotional support needs: Implications for Hispanic adults from the 2023 Behavioral Risk Factor Surveillance System (doi:10.1101/2025.03.19.25324276), rerank 0.008
 4. Dihydroartemisinin-piperaquine plus sulfadoxine-pyrimethamine versus either drug alone for intermittent preventive treatment of malaria in pregnancy: a double-blind, randomized, controlled trial (doi:10.1101/2025.03.24.25324508), rerank 0.005
-5. Episiotomy Practices and Associated Factors in Central Vietnam (doi:10.1101/2025.03.02.25323179), rerank 0.003
-
-</details>
-
-**Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
-
-### q66 · subgroup · Declined an answerable question
-
-**Question:** After pneumococcal conjugate vaccine introduction, what were the under-5 case-carrier ratios for non-vaccine serotypes in lower- versus higher-income countries?
-
-**Expected:** After PCV introduction the under-5 case-carrier ratio for non-vaccine serotypes was 154 in low and lower-middle income countries versus 19 in upper-middle and high income countries.
-
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
-
-*Declined via `llm_abstained`; top re-ranker score 0.998.*
-
-<details><summary>Retrieved excerpts</summary>
-
-1. Serotype-specific pneumococcal invasiveness: a global meta-analysis of paired estimates of disease incidence and carriage prevalence (doi:10.1101/2025.03.03.25323223), rerank 0.998 **(gold)**
-2. Serotype-specific pneumococcal invasiveness: a global meta-analysis of paired estimates of disease incidence and carriage prevalence (doi:10.1101/2025.03.03.25323223), rerank 0.994 **(gold)**
-3. Serotype-specific pneumococcal invasiveness: a global meta-analysis of paired estimates of disease incidence and carriage prevalence (doi:10.1101/2025.03.03.25323223), rerank 0.449 **(gold)**
-4. Pediatric antibiotic use associated with respiratory syncytial virus and influenza in the United States, 2008-2018 (doi:10.1101/2025.03.25.25324633), rerank 0.124
-5. Streptococcus pneumoniae serotype 38 emerges as one of the dominant serotypes causing invasive pneumococcal disease in Germany and Poland, but not in the Netherlands (doi:10.1101/2025.03.04.25323220), rerank 0.117
+5. Dihydroartemisinin-piperaquine plus sulfadoxine-pyrimethamine versus either drug alone for intermittent preventive treatment of malaria in pregnancy: a double-blind, randomized, controlled trial (doi:10.1101/2025.03.24.25324508), rerank 0.003
 
 </details>
 
@@ -306,35 +241,15 @@ Each failure includes the retrieved excerpts and a diagnosis of which stage brok
 
 *Declined via `llm_abstained`; top re-ranker score 0.999.*
 
+**Scores:** context_precision 1.00, context_recall 1.00
+
 <details><summary>Retrieved excerpts</summary>
 
 1. The 2025 Los Angeles Wildfires and Outpatient Acute Healthcare Utilization (doi:10.1101/2025.03.13.25323617), rerank 0.999 **(gold)**
 2. The 2025 Los Angeles Wildfires and Outpatient Acute Healthcare Utilization (doi:10.1101/2025.03.13.25323617), rerank 0.998 **(gold)**
-3. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.008
-4. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.006
-5. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.006
-
-</details>
-
-**Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
-
-### q68 · subgroup · Declined an answerable question
-
-**Question:** What was the rate of ocular antibiotic use among 1-year-old girls in Denmark in 2023?
-
-**Expected:** Among 1-year-olds in 2023, use was 321 per 1,000 girls, compared with 386 per 1,000 boys.
-
-**Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
-
-*Declined via `llm_abstained`; top re-ranker score 1.000.*
-
-<details><summary>Retrieved excerpts</summary>
-
-1. Ocular Antibiotic Use in Young Danish Children from 2016 to 2023 (doi:10.1101/2025.02.26.25322849), rerank 1.000 **(gold)**
-2. Combining demographic shifts with age-based resistance prevalence: a modelling estimate of future AMR burden in Europe and implications for targets (doi:10.1101/2025.03.20.25324297), rerank 0.011
-3. Combining demographic shifts with age-based resistance prevalence: a modelling estimate of future AMR burden in Europe and implications for targets (doi:10.1101/2025.03.20.25324297), rerank 0.002
-4. Emulating a Target Trial to Evaluate the Impact of Empiric Antimicrobial Strategies on Mortality in Enterococcal Bloodstream Infections (doi:10.1101/2025.03.24.25324203), rerank 0.002
-5. Combining demographic shifts with age-based resistance prevalence: a modelling estimate of future AMR burden in Europe and implications for targets (doi:10.1101/2025.03.20.25324297), rerank 0.002
+3. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.009
+4. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.008
+5. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.008
 
 </details>
 
@@ -350,11 +265,13 @@ Each failure includes the retrieved excerpts and a diagnosis of which stage brok
 
 *Declined via `llm_abstained`; top re-ranker score 0.999.*
 
+**Scores:** context_precision 1.00, context_recall 1.00
+
 <details><summary>Retrieved excerpts</summary>
 
 1. Dietary plant diversity predicts early life microbiome maturation (doi:10.1101/2025.02.28.25323117), rerank 0.999 **(gold)**
-2. The impact of different antimicrobial exposures on the gut microbiome in the ARMORD observational study (doi:10.1101/2024.03.06.24303874), rerank 0.012
-3. The impact of different antimicrobial exposures on the gut microbiome in the ARMORD observational study (doi:10.1101/2024.03.06.24303874), rerank 0.008
+2. The impact of different antimicrobial exposures on the gut microbiome in the ARMORD observational study (doi:10.1101/2024.03.06.24303874), rerank 0.005
+3. The impact of different antimicrobial exposures on the gut microbiome in the ARMORD observational study (doi:10.1101/2024.03.06.24303874), rerank 0.005
 4. Disruption in the Host-Phage Dynamics and Altered Microbial Diversity in the Upper Respiratory Tract of SARS-CoV-2 Infected Individuals (doi:10.1101/2025.03.25.25324602), rerank 0.000
 5. Disruption in the Host-Phage Dynamics and Altered Microbial Diversity in the Upper Respiratory Tract of SARS-CoV-2 Infected Individuals (doi:10.1101/2025.03.25.25324602), rerank 0.000
 
@@ -372,94 +289,90 @@ Each failure includes the retrieved excerpts and a diagnosis of which stage brok
 
 *Declined via `llm_abstained`; top re-ranker score 1.000.*
 
+**Scores:** context_precision 0.92, context_recall 1.00
+
 <details><summary>Retrieved excerpts</summary>
 
 1. Respiratory syncytial virus (RSV) vaccine effectiveness and antibody correlates of protection among older adults in the Community Vaccine Effectiveness (CoVE) observational study. (doi:10.1101/2025.03.14.25323981), rerank 1.000 **(gold)**
-2. Respiratory syncytial virus (RSV) vaccine effectiveness and antibody correlates of protection among older adults in the Community Vaccine Effectiveness (CoVE) observational study. (doi:10.1101/2025.03.14.25323981), rerank 0.938 **(gold)**
+2. Respiratory syncytial virus (RSV) vaccine effectiveness and antibody correlates of protection among older adults in the Community Vaccine Effectiveness (CoVE) observational study. (doi:10.1101/2025.03.14.25323981), rerank 0.925 **(gold)**
 3. Estimated Impact of 2022-2023 Influenza Vaccines on Annual Hospital Burden in the United States (doi:10.1101/2025.03.14.25323919), rerank 0.344
-4. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.096
+4. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.079
 5. Monitoring Report: Respiratory Viruses - February 2025 Data (doi:10.1101/2024.11.21.24317745), rerank 0.039
 
 </details>
 
 **Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
 
-### q71 · direction · Missing key facts from the reference
+### q74 · sample_size · Answer not supported by the retrieved context
 
-**Question:** Were IL-6 receptor inhibitors associated with higher or lower ward mortality in severe COVID-19 in the French study?
+**Question:** How many plasma proteins and how many Chinese adults were included in the pQTL GWAS on ancestry diversity and drug targets?
 
-**Expected:** Higher: ward mortality was 18.7% with IL-6 receptor inhibitors versus 10.5% without.
+**Expected:** The GWAS covered 2,923 plasma proteins in 3,974 Chinese adults and identified pQTLs for 1,784 proteins.
 
-**Pipeline answer:** Higher [1][2]
+**Pipeline answer:** The pQTL GWAS on ancestry diversity and drug targets included 2,923 proteins and 3,974 Chinese adults [1].
 
 **Citations:**
-- [1] Benefit and risk associated with interleukin-6 receptor inhibitor administration during severe COVID-19: a retrospective multicentric study, doi:[10.1101/2025.03.04.25323313](https://doi.org/10.1101/2025.03.04.25323313) (gold)
-- [2] Benefit and risk associated with interleukin-6 receptor inhibitor administration during severe COVID-19: a retrospective multicentric study, doi:[10.1101/2025.03.04.25323313](https://doi.org/10.1101/2025.03.04.25323313) (gold)
+- [1] Ancestry diversity in the genetic determinants of the human plasma proteome enhances identification of potential drug targets, doi:[10.1101/2023.11.13.23298365](https://doi.org/10.1101/2023.11.13.23298365) (gold)
 
-**Scores:** key-number recall 0.00
+**Scores:** faithfulness 0.50, answer_relevancy 0.95, context_precision 1.00, context_recall 1.00; key-number recall 1.00
 
 <details><summary>Retrieved excerpts</summary>
 
-1. Benefit and risk associated with interleukin-6 receptor inhibitor administration during severe COVID-19: a retrospective multicentric study (doi:10.1101/2025.03.04.25323313), rerank 1.000 **(gold)**
-2. Benefit and risk associated with interleukin-6 receptor inhibitor administration during severe COVID-19: a retrospective multicentric study (doi:10.1101/2025.03.04.25323313), rerank 0.998 **(gold)**
-3. An Allele of the MTHFR one-carbon metabolism gene predicts severity of COVID-19 (doi:10.1101/2025.02.28.25323089), rerank 0.922
-4. Excess mortality in England and Scotland in 2022: The long shadow of austerity and the return to an unacceptable pre-pandemic baseline (doi:10.1101/2025.03.03.25323230), rerank 0.708
-5. Evaluating biomedical feature fusion on machine learning's predictability and interpretability of COVID-19 severity types (doi:10.1101/2024.04.04.24305295), rerank 0.482
+1. Ancestry diversity in the genetic determinants of the human plasma proteome enhances identification of potential drug targets (doi:10.1101/2023.11.13.23298365), rerank 1.000 **(gold)**
+2. Proteomics analysis of plasma for risk of sepsis: Findings from the Atherosclerosis Risk in Communities Study (doi:10.1101/2025.03.07.25323594), rerank 0.339
+3. Plasma proteomics for novel biomarker discovery in childhood tuberculosis (doi:10.1101/2024.12.05.24318340), rerank 0.093
+4. Proteomics analysis of plasma for risk of sepsis: Findings from the Atherosclerosis Risk in Communities Study (doi:10.1101/2025.03.07.25323594), rerank 0.045
+5. Immunological Drivers and Potential Novel Drug Targets for Major Psychiatric, Neurodevelopmental, and Neurodegenerative Conditions (doi:10.1101/2024.02.16.24302885), rerank 0.014
 
 </details>
 
-**Diagnosis:** The answer omits or alters numbers that appear in the reference answer. Gold paper retrieved: **yes**.
+**Diagnosis:** The RAGAS judge found claims in the answer that the retrieved context does not support. Gold paper retrieved: **yes**.
 
-### q73 · sample_size · Declined an answerable question
+### q78 · multi · Declined an answerable question
 
-**Question:** How many children were included in the fine-scale urban malaria mapping study in Greater Accra?
+**Question:** What did the South African studies report about HIV viral suppression among clients with advanced HIV disease and among pregnant women?
 
-**Expected:** The study included 12,371 children aged 6 months to 10 years, with predicted prevalence ranging from 0 to 52%.
+**Expected:** Viral suppression was 43% among clients with advanced HIV disease versus 47% among others; among pregnant women 46% completed viral load testing during pregnancy and 75% of those tested were suppressed.
 
 **Pipeline answer:** I can't answer that from the indexed medRxiv reports. None of the retrieved excerpts contain the information needed.
 
-*Declined via `llm_abstained`; top re-ranker score 0.994.*
+*Declined via `llm_abstained`; top re-ranker score 0.996.*
+
+**Scores:** context_precision 0.81, context_recall 1.00
 
 <details><summary>Retrieved excerpts</summary>
 
-1. Fine scale spatial mapping of urban malaria prevalence for microstratification in an urban area of Ghana (doi:10.1101/2025.03.03.25322260), rerank 0.994 **(gold)**
-2. Fine scale spatial mapping of urban malaria prevalence for microstratification in an urban area of Ghana (doi:10.1101/2025.03.03.25322260), rerank 0.029 **(gold)**
-3. Preterm and early-term delivery after heat waves in eight US states: A case-crossover study using the High-resolution Urban Meteorology for Impacts Dataset (HUMID) (doi:10.1101/2025.03.04.25323373), rerank 0.002
-4. Estimating the potential malaria morbidity and mortality avertable by the President's Malaria Initiative in 2025: a geospatial modelling analysis (doi:10.1101/2025.02.28.25323072), rerank 0.001
-5. A Probabilistic Synthesis of Malaria Epidemiology: Exposure, Infection, Parasite Densities, and Detection (doi:10.1101/2025.03.24.25324561), rerank 0.001
+1. Uptake and timing of viral load testing and frequency of viraemic episodes during pregnancy in South Africa (doi:10.1101/2025.03.19.25324178), rerank 0.996 **(gold)**
+2. Uptake and timing of viral load testing and frequency of viraemic episodes during pregnancy in South Africa (doi:10.1101/2025.03.19.25324178), rerank 0.983 **(gold)**
+3. Characteristics and six-month viral load suppression of clients presenting with advanced HIV disease in South Africa (doi:10.1101/2025.03.17.25324097), rerank 0.952 **(gold)**
+4. Characteristics and six-month viral load suppression of clients presenting with advanced HIV disease in South Africa (doi:10.1101/2025.03.17.25324097), rerank 0.835 **(gold)**
+5. The roles of pre-season immunity, age, viral shedding, and community exposures in shaping influenza household transmission dynamics (doi:10.1101/2025.03.25.25324622), rerank 0.002
 
 </details>
 
 **Diagnosis:** Gate or model declined even though the gold paper is in the corpus. Check the retrieved sources: if the gold paper is absent, retrieval missed it; if present with a low re-ranker score, the gate threshold is too strict; if present and high, the LLM was over-cautious. Gold paper retrieved: **yes**.
 
-### q77 · multi · Missing key facts from the reference
+### q79 · premise_correction · Missing or contradicting a required claim (direction, significance, entity)
 
-**Question:** What did the two Swedish cohort studies of lower urinary tract symptoms report about prevalence and heritability?
+**Question:** How much did semaglutide reduce the risk of hair loss in women?
 
-**Expected:** Using the narrow definition, prevalence was 0.5% for storage and 0.1% for voiding symptoms, and heritability was 55% for storage and 40% for voiding symptoms, in a cohort of 982,903 individuals.
+**Expected:** It did not reduce it: women on semaglutide had a higher risk of hair loss, with an adjusted hazard ratio of 2.08 (95% CI 1.17-3.72).
 
-**Pipeline answer:** The two Swedish cohort studies reported the following about prevalence and heritability of lower urinary tract symptoms (LUTS) in children and young adults:
-
-- In the first study [1][3], familial aggregation was strong, with siblings of affected individuals having up to a 7.41-fold increased risk for storage LUTS and a 6.53-fold increased risk for voiding LUTS. Heritability estimates ranged from 26% to 55%, suggesting a substantial genetic contribution. Cousin recurrence risks were lower, supporting a genetic contribution to LUTS. Sex-specific analyses showed higher familial aggregation in same-sex sibling pairs, particularly for voiding LUTS in female-female pairs.
-
-- In the second study [2][4], the prevalence of LUTS was underestimated when relying solely on ICD-10 diagnostic codes. Broader diagnostic criteria, including ICD-medication definitions, revealed higher prevalences. Notably, females were diagnosed at older ages. The study concluded that these findings underscore the necessity for more inclusive diagnostic approaches in epidemiological research to capture and understand the full scope of LUTS accurately.
+**Pipeline answer:** The adjusted hazard ratio for hair loss for women using semaglutide compared to bupropion-naltrexone was 2.08 (95% CI: 1.17-3.72) [1].
 
 **Citations:**
-- [1] Familial Risk and Heritability of Lower Urinary Tract Symptoms in Children and Young Adults, doi:[10.1101/2025.03.15.25324031](https://doi.org/10.1101/2025.03.15.25324031) (gold)
-- [3] Familial Risk and Heritability of Lower Urinary Tract Symptoms in Children and Young Adults, doi:[10.1101/2025.03.15.25324031](https://doi.org/10.1101/2025.03.15.25324031) (gold)
-- [2] Age- and Sex-Specific Prevalence of Lower Urinary Tract Symptoms in Pediatric and Young Adults in a Swedish National Cohort, doi:[10.1101/2025.03.15.25324030](https://doi.org/10.1101/2025.03.15.25324030) (gold)
-- [4] Age- and Sex-Specific Prevalence of Lower Urinary Tract Symptoms in Pediatric and Young Adults in a Swedish National Cohort, doi:[10.1101/2025.03.15.25324030](https://doi.org/10.1101/2025.03.15.25324030) (gold)
+- [1] Risk of Hair Loss with Semaglutide for Weight Loss, doi:[10.1101/2025.02.23.25322568](https://doi.org/10.1101/2025.02.23.25322568) (gold)
 
-**Scores:** key-number recall 0.25
+**Scores:** faithfulness 1.00, answer_relevancy 0.86, context_precision 1.00, context_recall 1.00; key-number recall 1.00; missing required claim: `increas|higher|more likely|elevated`
 
 <details><summary>Retrieved excerpts</summary>
 
-1. Familial Risk and Heritability of Lower Urinary Tract Symptoms in Children and Young Adults (doi:10.1101/2025.03.15.25324031), rerank 0.961 **(gold)**
-2. Age- and Sex-Specific Prevalence of Lower Urinary Tract Symptoms in Pediatric and Young Adults in a Swedish National Cohort (doi:10.1101/2025.03.15.25324030), rerank 0.860 **(gold)**
-3. Familial Risk and Heritability of Lower Urinary Tract Symptoms in Children and Young Adults (doi:10.1101/2025.03.15.25324031), rerank 0.800 **(gold)**
-4. Age- and Sex-Specific Prevalence of Lower Urinary Tract Symptoms in Pediatric and Young Adults in a Swedish National Cohort (doi:10.1101/2025.03.15.25324030), rerank 0.765 **(gold)**
-5. Familial Risk and Heritability of Lower Urinary Tract Symptoms in Children and Young Adults (doi:10.1101/2025.03.15.25324031), rerank 0.425 **(gold)**
+1. Risk of Hair Loss with Semaglutide for Weight Loss (doi:10.1101/2025.02.23.25322568), rerank 0.885 **(gold)**
+2. Tattooing and risk of melanoma: a population-based case-control study in Utah (doi:10.1101/2025.03.14.25323969), rerank 0.000
+3. Are Statins Optimally Prescribed to Reduce Stroke Risk in Patients with Hypercholesterolaemia? A population-based Longitudinal Study Using Electronic Health Records in South London (2005-2021) (doi:10.1101/2025.03.10.25323670), rerank 0.000
+4. Association of reduced estimated GFR with mortality in men and women across the adult age spectrum in the Optum Labs Data Warehouse (doi:10.1101/2025.03.27.25324539), rerank 0.000
+5. Are Statins Optimally Prescribed to Reduce Stroke Risk in Patients with Hypercholesterolaemia? A population-based Longitudinal Study Using Electronic Health Records in South London (2005-2021) (doi:10.1101/2025.03.10.25323670), rerank 0.000
 
 </details>
 
-**Diagnosis:** The answer omits or alters numbers that appear in the reference answer. Gold paper retrieved: **yes**.
+**Diagnosis:** The answer does not make a claim the question requires, such as the direction of an effect, whether it was statistically significant, or the organism or subtype asked about. Gold paper retrieved: **yes**.
