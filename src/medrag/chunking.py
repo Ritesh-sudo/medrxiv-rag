@@ -23,7 +23,7 @@ def paper_to_text(p: Paper) -> str:
     return text
 
 
-def chunk_papers(papers: list[Paper], chunk_size: int = 900, chunk_overlap: int = 150) -> list[Document]:
+def chunk_papers(papers: list[Paper], chunk_size: int = 1600, chunk_overlap: int = 200) -> list[Document]:
     """Split each paper and prefix every chunk with its title.
 
     The title header gives BM25 and the embedder the paper's topic even for

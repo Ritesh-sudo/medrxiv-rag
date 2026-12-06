@@ -20,8 +20,8 @@ class DataConfig(BaseModel):
 
 
 class ChunkingConfig(BaseModel):
-    chunk_size: int = 900
-    chunk_overlap: int = 150
+    chunk_size: int = 1600
+    chunk_overlap: int = 200
 
 
 class EmbeddingsConfig(BaseModel):

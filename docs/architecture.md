@@ -19,7 +19,9 @@ Failures fall back silently to the abstract.
 
 ## 2. Chunking and indexing (`medrag index`)
 
-* `RecursiveCharacterTextSplitter` (900 chars, 150 overlap, sentence-aware separators).
+* `RecursiveCharacterTextSplitter` (1600 chars, 200 overlap, sentence-aware separators). Most abstracts are
+  1,200–1,600 characters, so an abstract usually stays in one chunk. Splitting a results sentence across
+  chunks let the LLM attach a number to the wrong time point, so smaller chunks were a measurable loss here.
 * Every chunk is prefixed with `Title: <paper title>`. Most abstracts fit in 1–2 chunks, and the header keeps
   the paper's topic attached to the second chunk too.
 * Metadata per chunk: `chunk_id = {doi}v{version}#{i}`, DOI, version, title, first three authors, date,

@@ -15,7 +15,7 @@ successes and failures. Everything runs locally: LangChain + Chroma + BGE + Olla
 flowchart LR
     subgraph Ingest["Offline: ingest + index"]
         A[medRxiv API<br/>api.biorxiv.org] -->|metadata + abstracts<br/>latest version per DOI| B[papers.jsonl<br/>+ manifest.csv]
-        B --> C[RecursiveCharacterTextSplitter<br/>900 chars, 150 overlap<br/>title header on every chunk]
+        B --> C[RecursiveCharacterTextSplitter<br/>1600 chars, 200 overlap<br/>≈ one abstract per chunk<br/>title header on every chunk]
         C --> D[(Chroma<br/>bge-small-en-v1.5<br/>cosine)]
         C --> E[(BM25 index<br/>rank-bm25)]
     end

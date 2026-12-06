@@ -71,3 +71,23 @@ def test_normalize_api_artifacts():
     assert normalize_text(raw) == "VE was 91.5% in amyloid-beta ≥150 days; A · B"
     p = parse_record({**REC, "abstract": "OR 2{middle dot}12 for IFN-{gamma}"})
     assert p.abstract == "OR 2.12 for IFN-gamma"
+
+
+def test_typical_abstract_is_one_chunk():
+    from medrag.config import ChunkingConfig
+
+    c = ChunkingConfig()
+    p = parse_record({**REC, "abstract": ("Stool neutralization was 51.8% at 4 weeks and 90.0% at 8 weeks. " * 21)[:1400]})
+    assert len(chunk_papers([p], c.chunk_size, c.chunk_overlap)) == 1
+
+
+def test_cli_filter_drops_http_info_keeps_warnings():
+    import logging
+
+    from medrag.cli import _QuietThirdParty
+
+    f = _QuietThirdParty()
+    mk = lambda name, lvl: logging.LogRecord(name, lvl, "", 0, "m", None, None)
+    assert not f.filter(mk("httpx", logging.INFO))
+    assert f.filter(mk("httpx", logging.WARNING))
+    assert f.filter(mk("medrag.ingest", logging.INFO))

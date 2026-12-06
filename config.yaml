@@ -15,8 +15,10 @@ data:
   request_delay_s: 0.5
 
 chunking:
-  chunk_size: 900        # characters
-  chunk_overlap: 150
+  # Most medRxiv abstracts are 1,200-1,600 characters, so one abstract = one chunk.
+  # (~1,600 chars stays under the 512-token limit of bge-small and bge-reranker.)
+  chunk_size: 1600       # characters
+  chunk_overlap: 200
 
 embeddings:
   model: BAAI/bge-small-en-v1.5

@@ -9,6 +9,15 @@ import sys
 
 from .config import load_config
 
+_NOISY = ("httpx", "httpcore", "urllib3", "huggingface_hub", "transformers", "sentence_transformers", "chromadb")
+
+
+class _QuietThirdParty(logging.Filter):
+    """Drop INFO/DEBUG chatter from HTTP and model-loading libraries; keep their warnings."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return record.levelno >= logging.WARNING or not record.name.startswith(_NOISY)
+
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="medrag", description="Hybrid, cited, abstaining RAG over medRxiv.")
@@ -31,8 +40,9 @@ def main(argv: list[str] | None = None) -> int:
 
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(levelname)s %(message)s")
-    for noisy in ("httpx", "urllib3", "chromadb", "sentence_transformers"):
-        logging.getLogger(noisy).setLevel(logging.WARNING)
+    # huggingface_hub / transformers reset their own logger levels on import, so filter at the handler.
+    for handler in logging.getLogger().handlers:
+        handler.addFilter(_QuietThirdParty())
     cfg = load_config(args.config)
 
     if args.cmd == "ingest":
