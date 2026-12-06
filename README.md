@@ -126,6 +126,13 @@ ranked in keyword search and in meaning search, and how relevant the re-ranker j
 Here both searches ranked the memory-loss paper first. The other candidates were each found by only one of the two
 searches, and the re-ranker scored them 0.25 or lower, so the answer cites only the paper that contains it.
 
+Questions don't need the papers' vocabulary. Asked casually, "Are there any quick tests for Tuberculosis?" is answered
+from three preprints, with each sentence citing the excerpt it came from:
+
+<p align="center">
+  <img src="docs/ui-multi-source.png" alt="Web UI: the casual question 'Are there any quick tests for Tuberculosis?' answered from three preprints, citing an Xpert MTB/RIF Ultra study and a CRISPR point-of-care assay" width="100%">
+</p>
+
 ```bash
 medrag serve        # then open http://127.0.0.1:8000
 ```
