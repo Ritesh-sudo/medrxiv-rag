@@ -289,3 +289,22 @@ def test_no_chunk_is_label_only():
     p = Paper(doi="d", version=1, title="T", authors="", date="", category="", license="", abstract=long)
     for c in chunk_papers([p], 1600, 200):
         assert len(c.page_content.split("\n", 1)[1]) > 100
+
+
+def test_key_numbers_and_must_mention_scoring():
+    base = _rec(reference="Rate was 90.0% at 8 weeks among 215 newborns.", answer="It was 90.0% at 8 weeks [1].")
+    assert classify({**base, "key_numbers": [90.0]})["numeric_recall"] == 1.0
+    assert classify({**base, "key_numbers": [51.8]})["outcome"] == "missing_key_facts"
+    assert classify({**base, "key_numbers": []})["numeric_recall"] is None
+    r = classify({**base, "key_numbers": [90.0], "must_mention": [r"not (?:statistically )?significant"]})
+    assert r["outcome"] == "missing_key_claim" and r["missing_claims"]
+    ok = classify({**base, "answer": "No, it was not statistically significant, 90.0% [1].",
+                   "key_numbers": [90.0], "must_mention": [r"not (?:statistically )?significant"]})
+    assert ok["outcome"] == "correct_answer"
+
+
+def test_terse_correct_answer_passes_with_key_numbers():
+    # real failure q43: answer "14 [1][2]" was scored 0.0 against a padded reference
+    r = _rec(reference="14 cases were identified, compared against 1,571 susceptible isolates.", answer="14 [1][2]",
+             key_numbers=[14])
+    assert classify(r)["outcome"] == "correct_answer"

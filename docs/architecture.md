@@ -48,8 +48,9 @@ RRF uses ranks only, which avoids normalizing BM25 scores (unbounded) against co
 Each fused document records its per-retriever ranks (`metadata.ranks`), which shows in the failure reports
 whether BM25 or dense retrieval found a given chunk.
 
-**Cross-encoder re-ranking.** `BAAI/bge-reranker-base` scores each (question, chunk) pair jointly. Raw logits
-are passed through a sigmoid to get a 0–1 `rerank_score`. The top 5 go to the LLM.
+**Cross-encoder re-ranking.** `BAAI/bge-reranker-base` scores each (question, chunk) pair jointly. Scores
+come out of `CrossEncoder.predict()` as sigmoid probabilities (0–1 `rerank_score`); the code uses them as-is. An
+earlier version applied a second sigmoid, which capped scores at 0.731; see [eval_log.md](eval_log.md). The top 5 go to the LLM.
 
 ## 4. Generation and citations
 
@@ -95,7 +96,8 @@ flowchart TD
 Every decline records its reason, and the evaluation reports the count per reason.
 
 **Number check (flag, not gate).** After citations are resolved, every number in the answer is compared with the
-numbers in the excerpts it cites, plus the question itself, which allows echoes like "born in 1993". Unmatched numbers
+numbers in all retrieved chunks of the papers it cites, plus the question itself, which allows echoes like "born in
+1993". It works at paper level because a citation resolves to a DOI: a reader checking [1] reads that paper. Unmatched numbers
 are stored in `ungrounded_numbers`, printed as a warning under the answer, and counted as an `ungrounded_number`
 failure in the eval. A number taken from an *uncited* excerpt is flagged too: the reader would trace it to the wrong
 source. Citation parsing accepts `[1]`, `[1][3]`, `[2, 4]`, `[1-3]`, `[Source 1]` but only 1–2 digit numbers, so

@@ -39,6 +39,20 @@ def numeric_recall(reference: str, answer: str) -> float | None:
     return sum(1 for x in ref if any(math.isclose(x, y, rel_tol=1e-9, abs_tol=1e-9) for y in ans)) / len(ref)
 
 
+def key_number_recall(key_numbers: list[float], answer: str) -> float | None:
+    """Fraction of the question's key numbers present in the answer (None if it has none)."""
+    if not key_numbers:
+        return None
+    ans = extract_numbers(answer)
+    hits = sum(1 for k in key_numbers if any(math.isclose(float(k), a, rel_tol=1e-9, abs_tol=1e-9) for a in ans))
+    return hits / len(key_numbers)
+
+
+def missing_claims(patterns: list[str], answer: str) -> list[str]:
+    """Required claims (regexes, case-insensitive) the answer does not make."""
+    return [p for p in patterns if not re.search(p, answer, re.IGNORECASE)]
+
+
 def _is_num(x: Any) -> bool:
     return isinstance(x, (int, float)) and not (isinstance(x, float) and math.isnan(x))
 
@@ -66,7 +80,11 @@ def classify(rec: dict[str, Any], faithfulness_threshold: float = 0.7, numeric_t
 
     Answerable questions marked `accept_decline` (premise-correction questions) count a decline
     as a success: correcting the premise with citations is best, declining is safe.
-    Problem priority for answered questions: wrong_citation > ungrounded_number > unfaithful > missing_key_facts.
+    Numeric recall uses the question's `key_numbers` (only what the question asks for) when present,
+    falling back to every number in the reference. `must_mention` regexes check required claims:
+    direction ("higher"), significance ("not significant"), or a named entity ("Klebsiella").
+    Problem priority for answered questions:
+    wrong_citation > missing_key_claim > ungrounded_number > unfaithful > missing_key_facts.
     """
     gold = set(rec.get("gold_dois") or [])
     cited = set(rec.get("cited_dois") or [])
@@ -79,10 +97,17 @@ def classify(rec: dict[str, Any], faithfulness_threshold: float = 0.7, numeric_t
     else:
         out["gold_hit"] = bool(gold & cited)
         out["gold_coverage"] = round(len(gold & cited) / len(gold), 4) if gold else None
-        out["numeric_recall"] = numeric_recall(rec.get("reference", ""), rec.get("answer", ""))
+        answer = rec.get("answer", "")
+        if "key_numbers" in rec:
+            out["numeric_recall"] = key_number_recall(rec["key_numbers"], answer)
+        else:
+            out["numeric_recall"] = numeric_recall(rec.get("reference", ""), answer)
+        out["missing_claims"] = missing_claims(rec.get("must_mention") or [], answer)
         faith = (rec.get("ragas") or {}).get("faithfulness")
         if gold and not out["gold_hit"]:
             out["problems"].append("wrong_citation")
+        if out["missing_claims"]:
+            out["problems"].append("missing_key_claim")
         if rec.get("ungrounded_numbers"):
             out["problems"].append("ungrounded_number")
         if _is_num(faith) and faith < faithfulness_threshold:

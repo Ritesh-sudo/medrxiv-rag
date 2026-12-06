@@ -84,3 +84,24 @@ def test_paraphrased_set_mirrors_original_answerables():
     for h in HARD:
         src = by_id[h["source_id"]]
         assert src["answerable"] and h["gold_dois"] == src["gold_dois"] and h["question"] != src["question"]
+
+
+@pytest.mark.parametrize("q", [q for q in QUESTIONS if q["answerable"]], ids=lambda q: q["id"])
+def test_key_numbers_and_claims_are_consistent(q):
+    import re
+
+    assert "key_numbers" in q, "answerable questions list the numbers the question asks for"
+    assert set(map(float, q["key_numbers"])) <= extract_numbers(q["reference"])
+    assert q["key_numbers"] or q.get("must_mention"), "need key numbers or a required claim to score against"
+    for pat in q.get("must_mention", []):
+        re.compile(pat)
+        assert re.search(pat, q["reference"], re.IGNORECASE), f"reference fails its own must_mention: {pat}"
+
+
+@pytest.mark.parametrize("phrase", ["not significantly higher", "was not statistically significant", "non-significant",
+                                     "no significant difference", "did not reach statistical significance"])
+def test_significance_claim_pattern_accepts_common_phrasings(phrase):
+    import re
+
+    pat = next(q for q in QUESTIONS if q["id"] == "q64")["must_mention"][0]
+    assert re.search(pat, phrase, re.IGNORECASE)

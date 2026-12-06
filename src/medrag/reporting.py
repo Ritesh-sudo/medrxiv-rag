@@ -19,6 +19,7 @@ OUTCOME_LABEL = {
     "missing_key_facts": "Missing key facts from the reference",
     "acceptable_decline": "Declined (acceptable for a premise-correction question)",
     "ungrounded_number": "Answer contains numbers not found in the cited excerpts",
+    "missing_key_claim": "Missing or contradicting a required claim (direction, significance, entity)",
 }
 
 DIAGNOSIS = {
@@ -30,6 +31,8 @@ DIAGNOSIS = {
     "wrong_citation": "An answer was produced but none of the cited excerpts come from the gold paper.",
     "unfaithful": "The RAGAS judge found claims in the answer that the retrieved context does not support.",
     "missing_key_facts": "The answer omits or alters numbers that appear in the reference answer.",
+    "missing_key_claim": "The answer does not make a claim the question requires, such as the direction of an "
+    "effect, whether it was statistically significant, or the organism or subtype asked about.",
     "ungrounded_number": "The answer states numbers that appear in none of the excerpts it cites: an invented "
     "figure, a calculation, or a number borrowed from an uncited excerpt. In medical text each of these is unsafe "
     "to pass on unverified.",
@@ -84,7 +87,7 @@ def summary_markdown(m: dict[str, Any], heading_level: int = 2) -> str:
         "",
         f"{h} Citations",
         "",
-        "| Answers with >=1 valid citation | Cites the gold paper | Gold-paper coverage (multi-paper Qs) | Answers with out-of-range [n] | Answers with ungrounded numbers | Numeric fact recall |",
+        "| Answers with >=1 valid citation | Cites the gold paper | Gold-paper coverage (multi-paper Qs) | Answers with out-of-range [n] | Answers with ungrounded numbers | Key-number recall |",
         "|---|---|---|---|---|---|",
         f"| {_fmt(c['answers_with_valid_citation'], True)} | {_fmt(c['gold_hit_rate'], True)} | {_fmt(c['gold_coverage'], True)} | "
         f"{c['answers_with_invalid_citation']} | {c.get('answers_with_ungrounded_numbers', 0)} | {_fmt(m['numeric_recall'], True)} |",
@@ -134,7 +137,9 @@ def _example_md(r: dict[str, Any]) -> str:
     if scores:
         extra.append(", ".join(f"{k} {v:.2f}" for k, v in scores.items()))
     if r.get("numeric_recall") is not None:
-        extra.append(f"numeric recall {r['numeric_recall']:.2f}")
+        extra.append(f"key-number recall {r['numeric_recall']:.2f}")
+    if r.get("missing_claims"):
+        extra.append("missing required claim: " + ", ".join(f"`{p}`" for p in r["missing_claims"]))
     if extra:
         lines.append(f"\n**Scores:** {'; '.join(extra)}")
     gold = set(r.get("gold_dois") or [])

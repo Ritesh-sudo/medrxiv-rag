@@ -215,4 +215,8 @@ def check_eval_set(cfg: Config) -> list[str]:
             absent = sorted(x for x in extract_numbers(q["reference"]) if x not in have)
             if absent:
                 problems.append(f"{q['id']}: numbers in reference not found in gold paper(s): {absent}")
+            ref_nums = extract_numbers(q["reference"])
+            stray = sorted(float(k) for k in q.get("key_numbers", []) if float(k) not in ref_nums)
+            if stray:
+                problems.append(f"{q['id']}: key_numbers not in the reference: {stray}")
     return problems

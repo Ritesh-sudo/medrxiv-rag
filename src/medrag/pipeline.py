@@ -149,7 +149,7 @@ class RAGPipeline:
             resp.raw_output = raw
 
             # Gate 2: the model says the evidence is not there, or the question asks for personal advice
-            reason = detect_abstention(raw)
+            reason = detect_abstention(raw, question)
             if reason:
                 return self._decline(resp, reason)
 
@@ -161,8 +161,10 @@ class RAGPipeline:
 
             resp.answer = raw
             resp.citations = citations
-            # Check: every number should come from a cited excerpt (or the question itself)
-            cited_text = [docs[c.n - 1].page_content for c in citations]
+            # Check: every number should come from a cited paper (any retrieved chunk of it) or the question.
+            # Paper level, because a citation resolves to a DOI: a reader checking [1] reads that paper.
+            cited_dois = {c.doi for c in citations}
+            cited_text = [d.page_content for d in docs if d.metadata.get("doi") in cited_dois]
             resp.ungrounded_numbers = ungrounded_numbers(raw, cited_text, question)
             return resp
         finally:

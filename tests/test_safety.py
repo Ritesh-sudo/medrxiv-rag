@@ -164,3 +164,52 @@ def test_ungrounded_numbers_survive_serialization(vectorstore, chunks, reranker)
     d = r.to_dict()
     assert d["ungrounded_numbers"] == [12.5] and d["cited_dois"]
     assert isinstance(Document(page_content=r.contexts[0]).page_content, str)
+
+
+@pytest.mark.parametrize(
+    "text,question,reason",
+    [
+        # real failure q85: admitted the value is missing in sentence 2, gave no numbers
+        ("[1] Our findings highlight CKM health in cognitive aging. However, the specific hazard ratio for stage 4 "
+         "CKM syndrome is not provided in the abstract. [1]", "What hazard ratio for stage 4 CKM syndrome?", "llm_abstained"),
+        # same admission, but alongside a real number -> partial answer, keep it
+        ("Risk rose with stage, HR 1.42 [1]. The stage 4 estimate is not reported in the abstract.", "stage 4?", None),
+        ("INSUFFICIENT_EVIDENCE [1][2]", "", "llm_abstained"),
+        # yes/no answers carry no numbers; a "not reported" caveat must not turn them into declines
+        ("No significant association was found [1]. Effect sizes were not given in the study.", "", None),
+        ("Dietary diversity did not track microbial diversity [1]. Effect sizes were not reported in the abstract.",
+         "Did dietary plant diversity correlate with gut microbial diversity?", None),
+        ("The excerpts discuss CKM health [1]. The stage 4 hazard ratio was not reported.", "What was the stage 4 HR?", "llm_abstained"),
+    ],
+)
+def test_detect_abstention_anywhere(text, question, reason):
+    assert detect_abstention(text, question) == reason
+
+
+def test_paper_level_grounding_accepts_number_from_other_chunk_of_cited_paper(vectorstore, chunks, reranker):
+    # real failure q55: number came from a second chunk of the same cited paper
+    from medrag.pipeline import RAGPipeline
+
+    class TwoChunks(BaseRetriever):
+        def _get_relevant_documents(self, query, *, run_manager):
+            m = {"doi": "d1", "title": "HIV study", "url": "", "date": "", "rerank_score": 0.9}
+            return [Document(page_content="Low-level viremia was 24% versus 11%.", metadata={**m, "chunk_id": "d1#0"}),
+                    Document(page_content="Viremia was defined as 50-1,000 copies/mL.", metadata={**m, "chunk_id": "d1#1"})]
+
+    r = RAGPipeline(TwoChunks(), FakeListChatModel(responses=["Low-level viremia (50-1,000 copies/mL) was 24% vs 11% [1]."])).answer("q")
+    assert not r.declined and r.ungrounded_numbers == []
+
+
+def test_prompt_examples_are_fictional_and_cover_each_behaviour():
+    system = PROMPT.messages[0].prompt.template
+    assert "doi:10.0000/example" in system  # not a real paper, so no eval leakage
+    for behaviour in ("at 12 weeks [1]", "No. In women", "It did not reduce it", ABSTAIN_TOKEN, ADVICE_TOKEN):
+        assert behaviour in system
+
+
+def test_reranker_probability_passthrough():
+    from medrag.models import to_probability
+
+    assert to_probability(0.97) == 0.97 and to_probability(0.0) == 0.0
+    assert abs(to_probability(2.0) - 0.8808) < 1e-3  # raw logit gets squashed
+    assert to_probability(-3.0) < 0.05

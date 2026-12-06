@@ -60,7 +60,7 @@ flowchart LR
 | Citations | `[n]` parsed and mapped to the n-th excerpt's DOI/title/URL; out-of-range `[n]` flagged | Every claim is traceable to a specific preprint |
 | Abstention | Gate 1 re-ranker threshold → Gate 2 `INSUFFICIENT_EVIDENCE` / `PERSONAL_MEDICAL_ADVICE` / abstention phrasing → Gate 3 no valid citation | Cheap gate first (no LLM call), then the model's own judgment, then a hard structural check |
 | Medical safety | Personal-advice requests get a clinician referral; instruction-override attempts are declined; prompt pins every number to its group and time point | The failure modes that matter most with health data |
-| Number check | Every number in an answer must appear in an excerpt it cites (or in the question); otherwise the answer is returned with a warning listing the ungrounded numbers | Catches invented figures and silent calculations without throwing away the rest of the answer |
+| Number check | Every number in an answer must appear in a cited paper's retrieved text (or in the question); otherwise the answer is returned with a warning listing the ungrounded numbers | Catches invented figures, silent calculations ("HR 1.05" → "5%"), and numbers put on the wrong citation |
 
 More detail in [docs/architecture.md](docs/architecture.md).
 
@@ -185,9 +185,12 @@ for western Washington, "gene-editing assay" for CRISPR). The original questions
 abstracts, so on a 249-paper corpus every retriever finds the gold paper; the paraphrased set is what separates
 BM25, dense, hybrid, and re-ranked retrieval in the ablation.
 
-A question counts as a **success** if it is (a) answerable, answered, cites a gold paper, has no ungrounded numbers,
-is judged faithful by RAGAS (≥ 0.7) and contains at least half of the reference's numbers, (b) unanswerable and
-declined, or (c) a premise-correction question that was declined.
+**Scoring.** Each answerable question lists `key_numbers`, the numbers the question actually asks for, and where
+needed `must_mention` patterns for claims that have to be right: direction ("higher"), significance ("not significant"),
+or a named entity ("Klebsiella"). A question counts as a **success** if it is (a) answerable, answered, cites a gold
+paper, makes every required claim, has no ungrounded numbers, is judged faithful by RAGAS (≥ 0.7) and contains at
+least half of its key numbers, (b) unanswerable and declined, or (c) a premise-correction question that was declined.
+How the scoring got here, including a bug in the first version, is in [docs/eval_log.md](docs/eval_log.md).
 `medrag check-eval` verifies every gold DOI is in the downloaded corpus and every number in a reference answer
 appears in its gold abstract, so a typo in the eval set can't masquerade as a model error.
 
