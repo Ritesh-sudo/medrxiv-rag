@@ -70,6 +70,7 @@ class AbstentionConfig(BaseModel):
 
 class EvalConfig(BaseModel):
     questions_path: str = "eval/questions.jsonl"
+    retrieval_hard_path: str | None = "eval/retrieval_hard.jsonl"
     results_dir: str = "results"
     faithfulness_threshold: float = 0.7
     numeric_recall_threshold: float = 0.5

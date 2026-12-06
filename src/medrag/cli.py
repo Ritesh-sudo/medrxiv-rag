@@ -70,8 +70,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "retrieval-eval":
         from .evaluation import run_retrieval_ablation
 
-        payload = run_retrieval_ablation(cfg)
-        print(json.dumps(payload["variants"], indent=2))
+        from .reporting import ablation_tables
+
+        print(ablation_tables(run_retrieval_ablation(cfg)))
     elif args.cmd == "calibrate":
         from .evaluation import run_calibration
 

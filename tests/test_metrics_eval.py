@@ -59,6 +59,15 @@ def test_ranking_metrics():
     assert m["hit@1"] == 0.0 and m["hit@3"] == 1.0 and m["mrr@10"] == 0.5
 
 
+def test_shipped_hard_set_matches_eval_set():
+    base = {q["id"]: q for q in load_questions(ROOT / "eval/questions.jsonl")}
+    hard = load_questions(ROOT / "eval/retrieval_hard.jsonl")
+    assert len(hard) == sum(q["answerable"] for q in base.values())
+    for h in hard:
+        src = base[h["source_id"]]
+        assert h["gold_dois"] == src["gold_dois"] and h["question"] != src["question"]
+
+
 def test_shipped_eval_set_is_consistent():
     qs = load_questions(ROOT / "eval/questions.jsonl")
     with open(ROOT / "data/eval_papers.csv") as f:
@@ -78,7 +87,7 @@ def _cfg(tmp_path, papers, questions):
     qpath.write_text("\n".join(json.dumps(q) for q in questions))
     return Config.model_validate({
         "data": {"corpus_path": str(corpus)},
-        "eval": {"questions_path": str(qpath), "results_dir": str(tmp_path / "results")},
+        "eval": {"questions_path": str(qpath), "results_dir": str(tmp_path / "results"), "retrieval_hard_path": None},
         "reranker": {"min_score": 0.2},
     })
 
@@ -114,9 +123,14 @@ def test_run_eval_end_to_end_without_ragas(tmp_path, papers, vectorstore, chunks
 
 def test_ablation_and_calibration(tmp_path, papers, vectorstore, chunks, reranker):
     cfg = _cfg(tmp_path, papers, QUESTIONS)
+    hard = tmp_path / "hard.jsonl"
+    hard.write_text(json.dumps({**QUESTIONS[0], "id": "q1p", "question": "gut immunity after type 2 polio drops in babies"}))
+    cfg.eval.retrieval_hard_path = str(hard)
     abl = run_retrieval_ablation(cfg, vectorstore, chunks, reranker)
-    assert abl["n_questions"] == 2 and "Hybrid + rerank" in abl["variants"]
-    assert abl["variants"]["Hybrid + rerank"]["hit@1"] == 1.0
+    std = abl["sets"]["standard"]
+    assert std["n_questions"] == 2 and std["variants"]["Hybrid + rerank"]["hit@1"] == 1.0
+    assert abl["sets"]["paraphrased"]["n_questions"] == 1
+    assert "Paraphrased questions" in (tmp_path / "results" / "retrieval_ablation.md").read_text()
     cal = run_calibration(cfg, vectorstore, chunks, reranker)
     assert cal["n_unanswerable"] == 1 and len(cal["sweep"]) == 101
     assert (tmp_path / "results" / "calibration.md").exists()

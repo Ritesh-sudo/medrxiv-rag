@@ -130,6 +130,12 @@ The last four are *near-miss / false-premise* targets: the paper is in the corpu
 | `false_premise` | 2 | Question misstates the study population/aim → decline |
 | `out_of_scope` | 4 | Nothing relevant in the corpus → decline |
 
+**Paraphrased retrieval set.** [`eval/retrieval_hard.jsonl`](eval/retrieval_hard.jsonl) rewords the 28 answerable
+questions without the abstracts' distinctive terms ("Wegovy … alopecia" for semaglutide and hair loss, "Seattle area"
+for western Washington, "gene-editing assay" for CRISPR). The original questions share rare tokens with their
+abstracts, so on a 249-paper corpus every retriever finds the gold paper; the paraphrased set is what separates
+BM25, dense, hybrid, and re-ranked retrieval in the ablation.
+
 A question counts as a **success** if it is (a) answerable, answered, cites a gold paper, judged faithful by RAGAS
 (≥ 0.7) and contains at least half of the reference's numbers, or (b) unanswerable and declined.
 `medrag check-eval` verifies every gold DOI is in the downloaded corpus and every number in a reference answer

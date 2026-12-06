@@ -163,19 +163,33 @@ def write_reports(records: list[dict[str, Any]], metrics: dict[str, Any], cfg: C
     )
 
 
+SET_BLURB = {
+    "standard": "the eval questions as written (they share distinctive terms with the abstracts)",
+    "paraphrased": "the same targets reworded without the abstracts' key terms: synonyms, brand names, lay wording",
+}
+
+
+def ablation_tables(payload: dict[str, Any]) -> str:
+    parts = []
+    for set_name, s in payload["sets"].items():
+        parts += [
+            f"**{set_name.capitalize()} questions** (n = {s['n_questions']}): {SET_BLURB.get(set_name, '')}",
+            "",
+            "| Retriever | Hit@1 | Hit@3 | Hit@5 | MRR@10 | Recall@5 |",
+            "|---|---|---|---|---|---|",
+        ]
+        for name, m in s["variants"].items():
+            parts.append(f"| {name} | " + " | ".join(_fmt(m[k]) for k in ("hit@1", "hit@3", "hit@5", "mrr@10", "recall@5")) + " |")
+        parts.append("")
+    return "\n".join(parts).strip()
+
+
 def write_ablation(payload: dict[str, Any], path: Path) -> None:
-    lines = [
-        "# Retrieval ablation",
-        "",
-        f"Document-level ranking on {payload['n_questions']} answerable questions (gold = the paper(s) the "
-        "reference answer comes from). Every variant ranks the same 20 candidates per retriever; no LLM involved.",
-        "",
-        "| Retriever | Hit@1 | Hit@3 | Hit@5 | MRR@10 | Recall@5 |",
-        "|---|---|---|---|---|---|",
-    ]
-    for name, m in payload["variants"].items():
-        lines.append(f"| {name} | " + " | ".join(_fmt(m[k]) for k in ("hit@1", "hit@3", "hit@5", "mrr@10", "recall@5")) + " |")
-    path.write_text("\n".join(lines) + "\n")
+    head = (
+        "# Retrieval ablation\n\nDocument-level ranking (gold = the paper(s) the reference answer comes from). "
+        "Each retriever contributes 20 candidates; re-ranked variants re-order the fused 20. No LLM involved.\n\n"
+    )
+    path.write_text(head + ablation_tables(payload) + "\n")
 
 
 def write_calibration(p: dict[str, Any], path: Path) -> None:
@@ -211,10 +225,11 @@ def update_readme(cfg: Config, readme: str | Path = "README.md") -> bool:
         return False
     metrics = json.loads(metrics_path.read_text())
     block = [summary_markdown(metrics, heading_level=3)]
-    abl = out / "retrieval_ablation.md"
+    abl = out / "retrieval_ablation.json"
     if abl.exists():
-        table = abl.read_text().split("\n", 2)[2].strip()
-        block += ["", "### Retrieval ablation", "", table]
+        payload = json.loads(abl.read_text())
+        if "sets" in payload:
+            block += ["", "### Retrieval ablation", "", ablation_tables(payload)]
     block += ["", "Full reports: [summary](results/summary.md) · [successful answers](results/successful_answers.md) · "
               "[failed answers](results/failed_answers.md) · [retrieval ablation](results/retrieval_ablation.md) · "
               "[gate calibration](results/calibration.md) · [raw per-question records](results/answers.jsonl)"]

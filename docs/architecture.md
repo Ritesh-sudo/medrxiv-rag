@@ -91,7 +91,7 @@ Every decline records its reason, and the evaluation reports the count per reaso
 
 | Layer | What | LLM? |
 |---|---|---|
-| `retrieval-eval` | Hit@1/3/5, MRR@10, Recall@5 at document level for BM25, dense, hybrid, dense+rerank, hybrid+rerank | no |
+| `retrieval-eval` | Hit@1/3/5, MRR@10, Recall@5 at document level for BM25, dense, hybrid, dense+rerank, hybrid+rerank, on the original questions and on a paraphrased set with no shared key terms | no |
 | `calibrate` | Gate-1 threshold sweep: decline precision/recall/F1 vs threshold | no |
 | `eval` (deterministic) | abstention confusion matrix, decline reasons, citation validity, cites-gold-paper rate, multi-paper coverage, numeric fact recall, latency | no |
 | `eval` (RAGAS) | faithfulness + answer relevancy on answered questions; context precision + recall (with reference) on all answerable questions | Ollama judge |

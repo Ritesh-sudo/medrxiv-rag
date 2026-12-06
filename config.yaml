@@ -67,6 +67,9 @@ abstention:
 
 eval:
   questions_path: eval/questions.jsonl
+  # Same 28 targets, reworded without the abstracts' distinctive terms (synonyms,
+  # brand names, lay wording). Used only by `medrag retrieval-eval`.
+  retrieval_hard_path: eval/retrieval_hard.jsonl
   results_dir: results
   faithfulness_threshold: 0.7
   numeric_recall_threshold: 0.5

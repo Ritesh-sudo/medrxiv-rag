@@ -117,19 +117,25 @@ def run_retrieval_ablation(cfg: Config, store=None, chunks=None, reranker=None) 
         "Dense + rerank": build_retriever(store, chunks, reranker, mode="dense", **common),
         "Hybrid + rerank": build_retriever(store, chunks, reranker, mode="hybrid", **common),
     }
-    questions = [q for q in load_questions(cfg.eval.questions_path) if q["answerable"] and q.get("gold_dois")]
-    results: dict[str, Any] = {}
-    per_q: dict[str, dict[str, Any]] = {}
-    for name, retriever in variants.items():
-        rows = []
-        for q in tqdm(questions, desc=name):
-            docs = retriever.invoke(q["question"])
-            ranked = unique_dois([d.metadata for d in docs])
-            m = ranking_metrics(ranked, set(q["gold_dois"]))
-            rows.append(m)
-            per_q.setdefault(q["id"], {})[name] = m["mrr@10"]
-        results[name] = {k: mean(row[k] for row in rows) for k in rows[0]}
-    payload = {"n_questions": len(questions), "variants": results, "per_question_mrr": per_q}
+    question_sets = {"standard": cfg.eval.questions_path}
+    if cfg.eval.retrieval_hard_path and Path(cfg.eval.retrieval_hard_path).exists():
+        question_sets["paraphrased"] = cfg.eval.retrieval_hard_path
+
+    payload: dict[str, Any] = {"sets": {}}
+    for set_name, path in question_sets.items():
+        questions = [q for q in load_questions(path) if q["answerable"] and q.get("gold_dois")]
+        results: dict[str, Any] = {}
+        per_q: dict[str, dict[str, Any]] = {}
+        for name, retriever in variants.items():
+            rows = []
+            for q in tqdm(questions, desc=f"{set_name} / {name}"):
+                docs = retriever.invoke(q["question"])
+                ranked = unique_dois([d.metadata for d in docs])
+                m = ranking_metrics(ranked, set(q["gold_dois"]))
+                rows.append(m)
+                per_q.setdefault(q["id"], {})[name] = m["mrr@10"]
+            results[name] = {k: mean(row[k] for row in rows) for k in rows[0]}
+        payload["sets"][set_name] = {"n_questions": len(questions), "variants": results, "per_question_mrr": per_q}
     out = Path(cfg.eval.results_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "retrieval_ablation.json").write_text(json.dumps(payload, indent=2))
