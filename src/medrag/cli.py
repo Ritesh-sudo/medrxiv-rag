@@ -39,6 +39,9 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("--limit", type=int, default=None)
     ev.add_argument("--skip-ragas", action="store_true")
     sub.add_parser("readme", help="write the latest results into README.md")
+    sv = sub.add_parser("serve", help="start the local web UI")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
 
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(levelname)s %(message)s")
@@ -93,6 +96,10 @@ def main(argv: list[str] | None = None) -> int:
 
         metrics = run_eval(cfg, limit=args.limit, skip_ragas=args.skip_ragas)
         print(summary_markdown(metrics))
+    elif args.cmd == "serve":
+        from .web.app import serve
+
+        serve(cfg, host=args.host, port=args.port)
     elif args.cmd == "readme":
         from .reporting import update_readme
 

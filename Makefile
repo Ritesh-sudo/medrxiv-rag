@@ -2,7 +2,7 @@ PY ?= python
 MEDRAG = $(PY) -m medrag
 LLM ?= qwen2.5:7b
 
-.PHONY: setup models data index ask retrieval-eval calibrate eval eval-quick readme all test clean
+.PHONY: setup models data index ask retrieval-eval calibrate eval eval-quick serve readme all test clean
 
 setup:            ## install the package + dev deps (run inside your venv)
 	$(PY) -m pip install -e ".[dev]"
@@ -31,6 +31,9 @@ eval:             ## full end-to-end eval with RAGAS (slow on CPU)
 
 eval-quick:       ## end-to-end eval without the RAGAS judge
 	$(MEDRAG) eval --skip-ragas
+
+serve:            ## local web UI at http://127.0.0.1:8000
+	$(MEDRAG) serve
 
 readme:           ## write latest results into README.md
 	$(MEDRAG) readme

@@ -82,7 +82,10 @@ class RAGResponse:
 def _source_summary(d: Document) -> dict[str, Any]:
     m = d.metadata
     keys = ("chunk_id", "doi", "title", "date", "url", "rerank_score", "rrf_score", "dense_score", "bm25_score")
-    return {k: m[k] for k in keys if k in m}
+    out = {k: m[k] for k in keys if k in m}
+    if "ranks" in m:  # per-retriever rank from fusion, e.g. {"dense": 1, "bm25": 3}
+        out["ranks"] = dict(m["ranks"])
+    return out
 
 
 class RAGPipeline:

@@ -25,6 +25,8 @@ dependencies = [
     "requests>=2.31",
     "pandas>=2.0",
     "tqdm>=4.66",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
 ]
 
 [project.optional-dependencies]
@@ -35,6 +37,9 @@ medrag = "medrag.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+medrag = ["web/static/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

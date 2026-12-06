@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the preprints (medrxiv-rag)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F7F6;
+    --surface: #FFFFFF;
+    --ink: #17252C;
+    --muted: #5B6B70;
+    --line: #D3DDDA;
+    --teal: #0E6B63;
+    --teal-soft: #E1EFEC;
+    --mark: #FFE66D;
+    --amber: #8A5300;
+    --amber-soft: #FBEFD9;
+    --plum: #7D2A4A;
+    --plum-soft: #F6E4EB;
+    --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --step--1: 0.875rem;
+    --step-0: 1rem;
+    --step-1: 1.1875rem;
+    --step-2: 1.5rem;
+    --step-3: 2.25rem;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 var(--step-0)/1.5 var(--sans);
+  }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    padding: 0.75rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .brand { font-weight: 700; letter-spacing: -0.01em; margin-right: auto; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  .status { display: inline-flex; align-items: center; gap: 0.45rem; font-size: var(--step--1); color: var(--muted); }
+  .status::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--line); }
+  .status[data-state="ready"]::before { background: var(--teal); }
+  .status[data-state="loading"]::before { background: #C9A227; }
+  .status[data-state="error"]::before { background: var(--plum); }
+
+  /* ---------- layout ---------- */
+  .shell {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem) 4rem;
+  }
+  main { max-width: 46rem; }
+
+  /* ---------- history ---------- */
+  .history h2 { font-size: var(--step--1); font-weight: 700; margin: 0 0 0.75rem; color: var(--muted); }
+  .history ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .history button {
+    all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer;
+    padding: 0.45rem 0.6rem; border-radius: 6px; font-size: var(--step--1); line-height: 1.35; color: var(--ink);
+    border-left: 3px solid transparent;
+  }
+  .history button:hover { background: var(--surface); }
+  .history button:focus-visible { outline: 3px solid var(--teal); }
+  .history button[data-kind="declined"] { border-left-color: var(--amber); }
+  .history button[data-kind="advice"] { border-left-color: var(--plum); }
+  .history button[data-kind="answered"] { border-left-color: var(--teal); }
+  .history .empty { font-size: var(--step--1); color: var(--muted); margin: 0; }
+  .history .clear { all: unset; cursor: pointer; font-size: var(--step--1); color: var(--muted); margin-top: 0.75rem; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ---------- ask ---------- */
+  h1 {
+    font-family: var(--serif); font-weight: 600; font-size: var(--step-3);
+    line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 0.75rem;
+  }
+  .intro { color: var(--muted); margin: 0 0 1.75rem; max-width: 38rem; }
+  form.ask {
+    display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: end;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.5rem 0.5rem 1rem;
+  }
+  form.ask:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+  textarea {
+    border: 0; resize: none; background: transparent; color: inherit; font: inherit; font-size: var(--step-1);
+    line-height: 1.45; padding: 0.45rem 0; min-height: 2.9rem; max-height: 12rem; outline: none;
+  }
+  textarea::placeholder { color: #8A989C; }
+  .btn {
+    font: 700 var(--step-0) var(--sans); border: 0; border-radius: 8px; cursor: pointer;
+    padding: 0.7rem 1.25rem; background: var(--teal); color: #fff;
+  }
+  .btn:hover { background: #0A5953; }
+  .btn:disabled { background: #9FB3AF; cursor: progress; }
+  .hint { font-size: var(--step--1); color: var(--muted); margin: 0.5rem 0 0 0.25rem; }
+  .examples { margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+  .examples[hidden] { display: none; }
+  .examples p { margin: 0 0.25rem 0 0; font-size: var(--step--1); color: var(--muted); }
+  .chip {
+    font: 400 var(--step--1)/1.3 var(--sans); text-align: left; cursor: pointer;
+    background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.8rem;
+    max-width: 100%;
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ---------- result ---------- */
+  .result { margin-top: 2.75rem; }
+  .result[hidden] { display: none; }
+  .asked { font-size: var(--step--1); color: var(--muted); margin: 0 0 0.35rem; }
+  .verdict { font-weight: 700; font-size: var(--step--1); margin: 0 0 1rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .verdict .time { font-weight: 400; color: var(--muted); }
+  .verdict[data-kind="answered"] { color: var(--teal); }
+  .verdict[data-kind="declined"] { color: var(--amber); }
+  .verdict[data-kind="advice"] { color: var(--plum); }
+  .answer {
+    font-family: var(--serif); font-size: var(--step-1); line-height: 1.65; margin: 0;
+    max-width: 40rem;
+  }
+  .notice { border-radius: 10px; padding: 1rem 1.15rem; margin: 0; max-width: 40rem; line-height: 1.55; }
+  .notice strong { display: block; margin-bottom: 0.2rem; }
+  .notice[data-kind="declined"] { background: var(--amber-soft); color: #4D2F00; }
+  .notice[data-kind="advice"] { background: var(--plum-soft); color: #4A1229; }
+  .cite {
+    font: 700 0.72em/1 var(--sans); vertical-align: 0.35em; cursor: pointer;
+    color: var(--teal); background: var(--teal-soft); border: 0; border-radius: 4px;
+    padding: 0.2em 0.38em; margin: 0 0.08em;
+  }
+  .cite:hover { background: var(--teal); color: #fff; }
+  .warn {
+    margin: 1.25rem 0 0; max-width: 40rem; font-size: var(--step--1); line-height: 1.5;
+    border-left: 3px solid var(--amber); padding: 0.15rem 0 0.15rem 0.85rem; color: #5C3A00;
+  }
+
+  /* ---------- sources ---------- */
+  .sources { margin-top: 2.5rem; }
+  .sources h2, .details summary { font-size: var(--step-0); font-weight: 700; margin: 0 0 1rem; }
+  .source {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 1.1rem 1.25rem 1.2rem; margin-bottom: 0.85rem; scroll-margin-top: 1.5rem;
+    display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem;
+  }
+  .source .n {
+    font: 700 var(--step--1)/1 var(--sans); color: var(--teal); background: var(--teal-soft);
+    border-radius: 5px; padding: 0.35rem 0.45rem; height: fit-content;
+  }
+  .source h3 { font-family: var(--serif); font-weight: 600; font-size: var(--step-0); line-height: 1.35; margin: 0 0 0.3rem; }
+  .source h3 a { color: var(--ink); text-decoration: none; }
+  .source h3 a:hover { text-decoration: underline; }
+  .source .meta { font-size: var(--step--1); color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0 0 0.75rem; }
+  .source .excerpt { font-family: var(--serif); font-size: 0.95rem; line-height: 1.6; margin: 0; color: #2A3940; grid-column: 2; }
+  .source.plain { grid-template-columns: 1fr; }
+  .source.plain .excerpt { grid-column: 1; }
+  .source.flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 4px var(--mark); border-color: #D9BE2A; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  mark { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark) 88%, transparent 88%); color: inherit; padding: 0 0.1em; border-radius: 2px; }
+  .relevance { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .bar { display: inline-block; width: 4.5rem; height: 0.4rem; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--teal); }
+
+  /* ---------- details ---------- */
+  .details { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  .details summary { cursor: pointer; margin: 0; }
+  .details p { color: var(--muted); font-size: var(--step--1); max-width: 38rem; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+  th, td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 700; color: var(--muted); white-space: nowrap; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.cited td:first-child { color: var(--teal); font-weight: 700; }
+
+  /* ---------- states ---------- */
+  .loading { margin-top: 2.75rem; color: var(--muted); display: flex; gap: 0.75rem; align-items: center; }
+  .loading[hidden] { display: none; }
+  .pulse { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--teal); animation: pulse 1s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity: 0.25; } to { opacity: 1; } }
+  .error { margin-top: 2rem; color: var(--plum); max-width: 40rem; }
+  .error[hidden] { display: none; }
+
+  footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1.25rem; font-size: var(--step--1); color: var(--muted); max-width: 62rem; }
+  footer p { margin: 0 0 0.35rem; }
+
+  @media (max-width: 52rem) {
+    .shell { grid-template-columns: 1fr; }
+    .history { order: 2; }
+    main { order: 1; }
+    footer { order: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .source.flash, .pulse { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">medrxiv-rag <span id="corpus-line">loading corpus details</span></div>
+  <span class="status" id="status" data-state="loading" role="status">Loading models</span>
+</header>
+
+<div class="shell">
+  <aside class="history" aria-labelledby="history-title">
+    <h2 id="history-title">Recent questions</h2>
+    <ol id="history"></ol>
+    <p class="empty" id="history-empty">Questions you ask appear here.</p>
+    <button class="clear" id="history-clear" type="button" hidden>Clear list</button>
+  </aside>
+
+  <main>
+    <h1>Ask the preprints</h1>
+    <p class="intro" id="intro">Answers come only from the indexed medRxiv preprints. Every sentence cites the excerpt it came from, and if the preprints don't say it, you'll be told so instead of getting a guess.</p>
+
+    <form class="ask" id="ask-form">
+      <label for="q" class="visually-hidden">Your question</label>
+      <textarea id="q" rows="1" placeholder="e.g. How effective was bivalent HPV vaccination against cervical cancer?" required maxlength="1000"></textarea>
+      <button class="btn" id="ask-btn" type="submit">Ask</button>
+    </form>
+    <p class="hint">Enter to ask, Shift+Enter for a new line.</p>
+
+    <div class="examples" id="examples"><p>Try one:</p></div>
+
+    <div class="loading" id="loading" hidden aria-live="polite"><span class="pulse"></span><span id="loading-text">Searching the preprints</span></div>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <section class="result" id="result" hidden aria-live="polite">
+      <p class="asked" id="asked"></p>
+      <p class="verdict" id="verdict"></p>
+      <div id="answer-slot"></div>
+      <p class="warn" id="warn" hidden></p>
+
+      <section class="sources" id="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Cited preprints</h2>
+        <div id="source-list"></div>
+      </section>
+
+      <details class="details" id="details">
+        <summary>How these sources were found</summary>
+        <p>Each question is searched two ways: by keywords (BM25) and by meaning (BGE embeddings). The two ranked lists are merged, then a cross-encoder re-reads every candidate next to the question and scores how relevant it is. The top five go to the language model.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">#</th><th scope="col">Preprint</th><th scope="col">Relevance</th><th scope="col">Keyword rank</th><th scope="col">Meaning rank</th></tr></thead>
+            <tbody id="retrieval-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>Preprints are not peer-reviewed. This tool reports what they say; it does not give medical advice.</p>
+    <p id="model-line"></p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const HISTORY_KEY = "medrag.history.v1";
+  let info = null;
+
+  // ---------------- info + readiness ----------------
+  async function loadInfo() {
+    try {
+      const r = await fetch("/api/info");
+      info = await r.json();
+    } catch { setStatus("error", "Server not reachable"); return setTimeout(loadInfo, 3000); }
+    const cats = (info.categories || []).join(" and ");
+    const papers = info.n_papers ? `${info.n_papers} preprints` : "preprints";
+    $("corpus-line").textContent = `${papers} on ${cats}, posted ${fmtDate(info.start_date)} to ${fmtDate(info.end_date)}`;
+    $("model-line").textContent = `Answers by ${info.llm} via Ollama. Search uses ${info.embeddings}` +
+      (info.reranker ? ` and re-ranking by ${info.reranker}.` : ".");
+    if (!$("examples").dataset.filled) renderExamples(info.examples || []);
+    if (info.error) setStatus("error", "Setup problem: " + info.error);
+    else if (info.ready) setStatus("ready", "Ready");
+    else { setStatus("loading", "Loading models"); setTimeout(loadInfo, 2000); }
+  }
+  function setStatus(state, text) { const s = $("status"); s.dataset.state = state; s.textContent = text; }
+  function fmtDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso + "T00:00:00");
+    return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  }
+  function renderExamples(list) {
+    const box = $("examples"); box.dataset.filled = "1";
+    for (const q of list) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = q;
+      b.addEventListener("click", () => { $("q").value = q; autosize(); ask(q); });
+      box.appendChild(b);
+    }
+  }
+
+  // ---------------- asking ----------------
+  const form = $("ask-form"), ta = $("q");
+  function autosize() { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 192) + "px"; }
+  ta.addEventListener("input", autosize);
+  window.addEventListener("resize", autosize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(autosize);
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+  });
+  form.addEventListener("submit", (e) => { e.preventDefault(); const q = ta.value.trim(); if (q.length >= 3) ask(q); });
+
+  let loadingTimer = null;
+  async function ask(question) {
+    $("error").hidden = true; $("result").hidden = true;
+    $("ask-btn").disabled = true; $("loading").hidden = false;
+    $("loading-text").textContent = "Searching the preprints";
+    clearTimeout(loadingTimer);
+    loadingTimer = setTimeout(() => { $("loading-text").textContent = "Reading the top excerpts and writing a cited answer"; }, 1500);
+    try {
+      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.detail || `Request failed (${r.status})`);
+      render(data);
+      remember(question, kindOf(data));
+      try { history.replaceState(null, "", "?q=" + encodeURIComponent(question)); } catch { /* file:// or sandboxed */ }
+    } catch (err) {
+      $("error").textContent = String(err.message || err);
+      $("error").hidden = false;
+    } finally {
+      clearTimeout(loadingTimer);
+      $("ask-btn").disabled = false; $("loading").hidden = true;
+    }
+  }
+
+  // ---------------- rendering ----------------
+  const CITE_RE = /\[\s*((?:source\s*)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s*[,;]\s*(?:source\s*)?\d{1,2}(?:\s*[-–]\s*\d{1,2})?)*)\s*\]/gi;
+  const NUM_RE = /(?<![\w.])\d[\d,]*(?:\.\d+)?/g;
+
+  function expandCite(group) {
+    const out = [];
+    for (const item of group.split(/\s*[,;]\s*/)) {
+      const nums = (item.match(/\d+/g) || []).map(Number);
+      if (nums.length === 2 && nums[1] - nums[0] >= 0 && nums[1] - nums[0] <= 20) for (let i = nums[0]; i <= nums[1]; i++) out.push(i);
+      else out.push(...nums);
+    }
+    return out;
+  }
+  const CI_LABEL_RE = /^\s*%\s*(?:CI|UI|CrI|confidence|credible|uncertainty)/i;  // the "95" in "95% CI" is a label
+  function numbersIn(text) {
+    const set = new Set(), str = String(text);
+    for (const m of str.matchAll(NUM_RE)) {
+      if (m[0] === "95" && CI_LABEL_RE.test(str.slice(m.index + 2))) continue;
+      set.add(parseFloat(m[0].replace(/,/g, "")));
+    }
+    return set;
+  }
+  function kindOf(d) {
+    if (!d.declined) return "answered";
+    return d.decline_reason === "medical_advice" ? "advice" : "declined";
+  }
+  const DECLINE_COPY = {
+    low_retrieval_score: ["Not covered by the indexed preprints", "Nothing the search found was relevant enough to answer from."],
+    no_documents: ["Not covered by the indexed preprints", "The search returned no excerpts for this question."],
+    llm_abstained: ["The preprints don't contain this", "The closest excerpts are about the topic but don't state what you asked."],
+    no_valid_citations: ["No answer could be traced to a source", "The model's reply didn't cite any excerpt, so it was withheld."],
+    medical_advice: ["This asks for personal medical advice", ""],
+  };
+
+  function render(d) {
+    const kind = kindOf(d);
+    $("asked").textContent = d.question;
+    const verdict = $("verdict");
+    verdict.dataset.kind = kind;
+    const citedDois = new Set(d.citations.map((c) => c.doi));
+    const time = `<span class="time">${d.latency_s.toFixed(1)} s</span>`;
+    if (kind === "answered") {
+      const n = citedDois.size;
+      verdict.innerHTML = `Answered from ${n} preprint${n === 1 ? "" : "s"} ${time}`;
+      $("answer-slot").innerHTML = `<p class="answer">${linkCitations(esc(d.answer))}</p>`;
+    } else {
+      const [title, sub] = DECLINE_COPY[d.decline_reason] || ["Declined", ""];
+      verdict.innerHTML = `${esc(title)} ${time}`;
+      $("answer-slot").innerHTML = `<div class="notice" data-kind="${kind}"><strong>${esc(d.answer)}</strong>${esc(sub)}</div>`;
+    }
+
+    const warn = $("warn");
+    if (d.ungrounded_numbers && d.ungrounded_numbers.length) {
+      const nums = d.ungrounded_numbers.map((x) => Number(x).toLocaleString(undefined, { maximumFractionDigits: 4 })).join(", ");
+      warn.innerHTML = `<strong>Check before relying on this:</strong> ${esc(nums)} ${d.ungrounded_numbers.length === 1 ? "doesn't" : "don't"} appear in the cited preprints. The model may have calculated or misattributed ${d.ungrounded_numbers.length === 1 ? "it" : "them"}.`;
+      warn.hidden = false;
+    } else warn.hidden = true;
+
+    // Sources: cited ones for an answer; the closest matches for a decline
+    const answerNums = kind === "answered" ? numbersIn(d.answer.replace(CITE_RE, "")) : new Set();
+    const list = kind === "answered" ? d.sources.filter((s) => s.cited) : d.sources.slice(0, 3);
+    $("sources-title").textContent = kind === "answered" ? "Cited preprints" : "Closest excerpts the search found";
+    $("sources").hidden = list.length === 0 || kind === "advice";
+    $("source-list").innerHTML = list.map((s) => sourceCard(s, answerNums, kind === "answered")).join("");
+
+    $("retrieval-rows").innerHTML = d.sources.map((s) => {
+      const ranks = s.ranks || {};
+      const rel = s.rerank_score;
+      return `<tr class="${s.cited ? "cited" : ""}">
+        <td>${s.n}</td>
+        <td>${esc(s.title)}${s.cited ? " <span class=\"visually-hidden\">(cited)</span>" : ""}</td>
+        <td class="num">${rel == null ? "n/a" : `<span class="relevance"><span class="bar"><i style="width:${Math.round(rel * 100)}%"></i></span>${rel.toFixed(2)}</span>`}</td>
+        <td class="num">${ranks.bm25 ?? "not found"}</td>
+        <td class="num">${ranks.dense ?? "not found"}</td>
+      </tr>`;
+    }).join("");
+    $("details").hidden = d.sources.length === 0;
+    $("result").hidden = false;
+    $("examples").hidden = true;
+    $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+
+  function linkCitations(html) {
+    return html.replace(CITE_RE, (_, g) => expandCite(g).map((n) =>
+      `<button type="button" class="cite" data-n="${n}" aria-label="Go to source ${n}">${n}</button>`).join(""));
+  }
+  function highlight(text, nums) {
+    const safe = esc(text);
+    if (!nums.size) return safe;
+    return safe.replace(NUM_RE, (m, offset, str) => {
+      if (m === "95" && CI_LABEL_RE.test(str.slice(offset + 2))) return m;
+      return nums.has(parseFloat(m.replace(/,/g, ""))) ? `<mark>${m}</mark>` : m;
+    });
+  }
+  function sourceCard(s, nums, showNumber) {
+    const rel = s.rerank_score;
+    return `<article class="source${showNumber ? "" : " plain"}" id="src-${s.n}">
+      ${showNumber ? `<span class="n" aria-hidden="true">${s.n}</span>` : ""}
+      <div>
+        <h3><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></h3>
+        <p class="meta">
+          <span>Posted ${esc(fmtDate(s.date))}</span>
+          <a href="https://doi.org/${esc(s.doi)}" target="_blank" rel="noopener">doi:${esc(s.doi)}</a>
+          ${rel == null ? "" : `<span class="relevance">Relevance <span class="bar"><i style="width:${Math.round(rel * 100)}%"></i></span>${rel.toFixed(2)}</span>`}
+        </p>
+      </div>
+      <p class="excerpt">${highlight(s.excerpt, nums)}</p>
+    </article>`;
+  }
+
+  $("answer-slot").addEventListener("click", (e) => {
+    const b = e.target.closest(".cite");
+    if (!b) return;
+    const card = $("src-" + b.dataset.n);
+    if (!card) return;
+    card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  });
+
+  // ---------------- history ----------------
+  function readHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
+  function writeHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch { /* storage unavailable */ } }
+  function remember(q, kind) {
+    const h = readHistory().filter((x) => x.q !== q);
+    h.unshift({ q, kind });
+    writeHistory(h.slice(0, 20));
+    renderHistory();
+  }
+  function renderHistory() {
+    const h = readHistory();
+    $("history").innerHTML = h.map((x, i) => `<li><button type="button" data-i="${i}" data-kind="${x.kind}">${esc(x.q)}</button></li>`).join("");
+    $("history-empty").hidden = h.length > 0;
+    $("history-clear").hidden = h.length === 0;
+  }
+  $("history").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const q = readHistory()[+b.dataset.i]?.q; if (!q) return;
+    ta.value = q; autosize(); ask(q);
+  });
+  $("history-clear").addEventListener("click", () => { writeHistory([]); renderHistory(); });
+
+  renderHistory();
+  loadInfo();
+  // ?q=... asks a question once the models are ready, so a question can be shared as a link
+  const sharedQ = new URLSearchParams(location.search).get("q");
+  if (sharedQ) {
+    ta.value = sharedQ; autosize();
+    const waitThenAsk = () => (info && info.ready) ? ask(sharedQ) : (info && info.error) ? null : setTimeout(waitThenAsk, 500);
+    waitThenAsk();
+  }
+})();
+</script>
+</body>
+</html>

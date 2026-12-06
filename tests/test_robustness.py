@@ -308,3 +308,20 @@ def test_terse_correct_answer_passes_with_key_numbers():
     r = _rec(reference="14 cases were identified, compared against 1,571 susceptible isolates.", answer="14 [1][2]",
              key_numbers=[14])
     assert classify(r)["outcome"] == "correct_answer"
+
+
+@pytest.mark.parametrize(
+    "raw,clean",
+    [
+        # real medRxiv API text (Culex survey abstract)
+        ("Abstract and keywordsO_ST_ABSBackgroundC_ST_ABSWith medically important arboviruses. MethodsMosquitoes were "
+         "sampled. ResultsA total of 2,157 adult mosquitoes.",
+         "Background: With medically important arboviruses. Methods: Mosquitoes were sampled. Results: A total of 2,157 adult mosquitoes."),
+        ("O_LIfirst itemC_LIO_LIsecond itemC_LI", "first item second item"),
+        ("2 doses [&ge;]150 days apart; p [&lt;] 0.05", "2 doses ≥150 days apart; p < 0.05"),
+        ("We used Design-based Methods in the Results section.", "We used Design-based Methods in the Results section."),
+        ("RSV-B dominated; MethodsBased on sewage.", "RSV-B dominated; Methods: Based on sewage."),
+    ],
+)
+def test_normalize_structured_abstract_markers(raw, clean):
+    assert normalize_text(raw) == clean
