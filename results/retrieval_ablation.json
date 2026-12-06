@@ -1,0 +1,480 @@
+{
+  "sets": {
+    "standard": {
+      "n_questions": 28,
+      "variants": {
+        "BM25": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr@10": 1.0,
+          "recall@5": 1.0
+        },
+        "Dense (bge-small)": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr@10": 1.0,
+          "recall@5": 1.0
+        },
+        "Hybrid (RRF)": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr@10": 1.0,
+          "recall@5": 1.0
+        },
+        "Dense + rerank": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr@10": 1.0,
+          "recall@5": 1.0
+        },
+        "Hybrid + rerank": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr@10": 1.0,
+          "recall@5": 1.0
+        }
+      },
+      "per_question_mrr": {
+        "q01": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q02": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q03": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q04": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q05": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q06": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q07": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q08": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q09": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q10": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q11": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q12": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q13": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q14": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q15": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q16": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q17": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q18": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q19": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q20": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q21": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q22": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q23": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q24": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q25": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q26": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q27": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q28": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        }
+      }
+    },
+    "paraphrased": {
+      "n_questions": 28,
+      "variants": {
+        "BM25": {
+          "hit@1": 0.6071,
+          "hit@3": 0.7143,
+          "hit@5": 0.8214,
+          "mrr@10": 0.6815,
+          "recall@5": 0.8214
+        },
+        "Dense (bge-small)": {
+          "hit@1": 0.8929,
+          "hit@3": 0.9643,
+          "hit@5": 1.0,
+          "mrr@10": 0.9298,
+          "recall@5": 1.0
+        },
+        "Hybrid (RRF)": {
+          "hit@1": 0.8929,
+          "hit@3": 0.9286,
+          "hit@5": 0.9286,
+          "mrr@10": 0.9211,
+          "recall@5": 0.9286
+        },
+        "Dense + rerank": {
+          "hit@1": 0.9643,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr@10": 0.9821,
+          "recall@5": 1.0
+        },
+        "Hybrid + rerank": {
+          "hit@1": 0.9643,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr@10": 0.9762,
+          "recall@5": 1.0
+        }
+      },
+      "per_question_mrr": {
+        "q01p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q02p": {
+          "BM25": 0.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q03p": {
+          "BM25": 0.25,
+          "Dense (bge-small)": 0.2,
+          "Hybrid (RRF)": 0.5,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q04p": {
+          "BM25": 0.25,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q05p": {
+          "BM25": 0.25,
+          "Dense (bge-small)": 0.5,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q06p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q07p": {
+          "BM25": 0.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q08p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q09p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q10p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q11p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q12p": {
+          "BM25": 0.0,
+          "Dense (bge-small)": 0.3333333333333333,
+          "Hybrid (RRF)": 0.125,
+          "Dense + rerank": 0.5,
+          "Hybrid + rerank": 0.3333333333333333
+        },
+        "q13p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q14p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q15p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q16p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q17p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q18p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q19p": {
+          "BM25": 0.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 0.16666666666666666,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q20p": {
+          "BM25": 0.3333333333333333,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q21p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q22p": {
+          "BM25": 0.5,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q23p": {
+          "BM25": 0.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q24p": {
+          "BM25": 0.5,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q25p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q26p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q27p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        },
+        "q28p": {
+          "BM25": 1.0,
+          "Dense (bge-small)": 1.0,
+          "Hybrid (RRF)": 1.0,
+          "Dense + rerank": 1.0,
+          "Hybrid + rerank": 1.0
+        }
+      }
+    }
+  }
+}

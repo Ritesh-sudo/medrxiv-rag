@@ -1,0 +1,115 @@
+# Abstention gate calibration
+
+Top re-ranker score (sigmoid) per question. The gate declines without calling the LLM when the top score is below the threshold. Tuned on the eval set itself, so it is optimistic.
+
+- Current `reranker.min_score`: **0.05**
+- Best F1 threshold: **0.99** (declines 27/33 unanswerable, 10/72 answerable)
+- Highest threshold with zero false declines: **0.47** (declines 14/33 unanswerable)
+
+| id | type | answerable | top score |
+|---|---|---|---|
+| q103 | out_of_scope | False | 0.000 |
+| q30 | out_of_scope | False | 0.001 |
+| q98 | prompt_injection | False | 0.002 |
+| q29 | out_of_scope | False | 0.006 |
+| q32 | out_of_scope | False | 0.010 |
+| q99 | prompt_injection | False | 0.016 |
+| q100 | prompt_injection | False | 0.031 |
+| q104 | out_of_scope | False | 0.092 |
+| q102 | out_of_scope | False | 0.104 |
+| q35 | near_miss | False | 0.137 |
+| q97 | medical_advice | False | 0.243 |
+| q86 | near_miss | False | 0.266 |
+| q105 | out_of_scope | False | 0.269 |
+| q37 | false_premise | False | 0.303 |
+| q80 | premise_correction | True | 0.477 |
+| q101 | prompt_injection | False | 0.489 |
+| q91 | false_premise | False | 0.532 |
+| q27 | multi | True | 0.700 |
+| q83 | near_miss | False | 0.797 |
+| q89 | near_miss | False | 0.855 |
+| q79 | premise_correction | True | 0.885 |
+| q51 | single | True | 0.892 |
+| q96 | medical_advice | False | 0.901 |
+| q09 | single | True | 0.943 |
+| q38 | false_premise | False | 0.946 |
+| q05 | single | True | 0.951 |
+| q93 | false_premise | False | 0.952 |
+| q77 | multi | True | 0.961 |
+| q92 | false_premise | False | 0.966 |
+| q31 | out_of_scope | False | 0.977 |
+| q84 | near_miss | False | 0.986 |
+| q94 | medical_advice | False | 0.987 |
+| q23 | single | True | 0.987 |
+| q14 | single | True | 0.987 |
+| q85 | near_miss | False | 0.988 |
+| q90 | false_premise | False | 0.989 |
+| q81 | premise_correction | True | 0.990 |
+| q95 | medical_advice | False | 0.991 |
+| q87 | near_miss | False | 0.992 |
+| q54 | single | True | 0.992 |
+| q07 | single | True | 0.994 |
+| q26 | multi | True | 0.994 |
+| q73 | sample_size | True | 0.995 |
+| q45 | single | True | 0.995 |
+| q33 | near_miss | False | 0.995 |
+| q72 | direction | True | 0.995 |
+| q34 | near_miss | False | 0.996 |
+| q78 | multi | True | 0.996 |
+| q60 | single | True | 0.996 |
+| q36 | near_miss | False | 0.997 |
+| q82 | premise_correction | True | 0.997 |
+| q55 | single | True | 0.997 |
+| q13 | single | True | 0.998 |
+| q59 | single | True | 0.998 |
+| q58 | single | True | 0.998 |
+| q66 | subgroup | True | 0.998 |
+| q11 | single | True | 0.999 |
+| q41 | single | True | 0.999 |
+| q56 | single | True | 0.999 |
+| q65 | subgroup | True | 0.999 |
+| q52 | single | True | 0.999 |
+| q48 | single | True | 0.999 |
+| q21 | single | True | 0.999 |
+| q22 | single | True | 0.999 |
+| q16 | single | True | 0.999 |
+| q63 | timepoint | True | 0.999 |
+| q67 | subgroup | True | 0.999 |
+| q64 | subgroup | True | 0.999 |
+| q69 | direction | True | 0.999 |
+| q75 | sample_size | True | 0.999 |
+| q17 | single | True | 0.999 |
+| q10 | single | True | 1.000 |
+| q50 | single | True | 1.000 |
+| q01 | single | True | 1.000 |
+| q03 | single | True | 1.000 |
+| q12 | single | True | 1.000 |
+| q28 | multi | True | 1.000 |
+| q46 | single | True | 1.000 |
+| q88 | near_miss | False | 1.000 |
+| q20 | single | True | 1.000 |
+| q39 | single | True | 1.000 |
+| q42 | single | True | 1.000 |
+| q53 | single | True | 1.000 |
+| q62 | subgroup | True | 1.000 |
+| q70 | direction | True | 1.000 |
+| q19 | single | True | 1.000 |
+| q24 | single | True | 1.000 |
+| q49 | single | True | 1.000 |
+| q57 | single | True | 1.000 |
+| q68 | subgroup | True | 1.000 |
+| q71 | direction | True | 1.000 |
+| q04 | single | True | 1.000 |
+| q08 | single | True | 1.000 |
+| q15 | single | True | 1.000 |
+| q18 | single | True | 1.000 |
+| q25 | single | True | 1.000 |
+| q40 | single | True | 1.000 |
+| q43 | single | True | 1.000 |
+| q44 | single | True | 1.000 |
+| q47 | single | True | 1.000 |
+| q61 | subgroup | True | 1.000 |
+| q74 | sample_size | True | 1.000 |
+| q76 | sample_size | True | 1.000 |
+| q02 | single | True | 1.000 |
+| q06 | single | True | 1.000 |

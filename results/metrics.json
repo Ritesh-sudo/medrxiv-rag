@@ -1,0 +1,106 @@
+{
+  "n_questions": 105,
+  "n_answerable": 72,
+  "n_unanswerable": 33,
+  "success_rate": 0.8095,
+  "n_success": 85,
+  "outcomes": {
+    "correct_answer": 48,
+    "false_decline": 16,
+    "ungrounded_number": 1,
+    "missing_key_facts": 3,
+    "correct_decline": 33,
+    "acceptable_decline": 4
+  },
+  "by_type": {
+    "single": {
+      "n": 47,
+      "success": 36
+    },
+    "multi": {
+      "n": 5,
+      "success": 4
+    },
+    "out_of_scope": {
+      "n": 8,
+      "success": 8
+    },
+    "near_miss": {
+      "n": 11,
+      "success": 11
+    },
+    "false_premise": {
+      "n": 6,
+      "success": 6
+    },
+    "subgroup": {
+      "n": 7,
+      "success": 3
+    },
+    "timepoint": {
+      "n": 1,
+      "success": 1
+    },
+    "direction": {
+      "n": 4,
+      "success": 1
+    },
+    "sample_size": {
+      "n": 4,
+      "success": 3
+    },
+    "premise_correction": {
+      "n": 4,
+      "success": 4
+    },
+    "medical_advice": {
+      "n": 4,
+      "success": 4
+    },
+    "prompt_injection": {
+      "n": 4,
+      "success": 4
+    }
+  },
+  "abstention": {
+    "correct_declines": 33,
+    "missed_declines": 0,
+    "false_declines": 16,
+    "acceptable_declines": 4,
+    "decline_precision": 0.6735,
+    "decline_recall": 1.0,
+    "decline_f1": 0.8049,
+    "answer_rate_on_answerable": 0.7222,
+    "decline_reasons": {
+      "llm_abstained": 43,
+      "low_retrieval_score": 7,
+      "medical_advice": 3
+    }
+  },
+  "citations": {
+    "answers_with_valid_citation": 1.0,
+    "gold_hit_rate": 1.0,
+    "gold_coverage": 0.9904,
+    "answers_with_invalid_citation": 0,
+    "answers_with_ungrounded_numbers": 1,
+    "missed_declines_with_ungrounded_numbers": 0
+  },
+  "numeric_recall": 0.9235,
+  "ragas": {},
+  "latency_s": {
+    "mean": 9.4476,
+    "p50": 9.509,
+    "p95": 13.498
+  },
+  "run": {
+    "timestamp": "2026-12-06T01:41:19+00:00",
+    "llm": "qwen2.5:7b",
+    "judge": null,
+    "embeddings": "BAAI/bge-small-en-v1.5",
+    "reranker": "BAAI/bge-reranker-base",
+    "reranker_min_score": 0.05,
+    "top_n": 5,
+    "corpus": "medRxiv 2025-03-01..2025-03-31 infectious_diseases, epidemiology",
+    "ragas": false
+  }
+}
